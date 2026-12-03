@@ -143,7 +143,7 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
 </div>
 <nav class="nav-links">
 <a href="familias.html">← Volver</a>
-<a href="membresia.html">Membresía</a>
+<a href="beneficios.html">Embajadoras</a>
 </nav>
 </div>
 </header>
@@ -210,9 +210,14 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
     <div class="field">
       <label>Modalidad *</label>
       <div class="chip-group" id="grupo-modalidad">
-        <label class="chip"><input type="radio" name="modalidad" value="permanente" required><span>Búsqueda permanente</span></label>
-        <label class="chip"><input type="radio" name="modalidad" value="membresia"><span>Membresía $50.000 por mes (5 turnos)</span></label>
+        <label class="chip"><input type="radio" name="modalidad" value="permanente" required><span>Contratación fija ($300.000 en 2 pagos)</span></label>
+        <label class="chip"><input type="radio" name="modalidad" value="registro"><span>Solo registrarme (gratis)</span></label>
       </div>
+    </div>
+
+    <div class="field">
+      <label for="referido">¿Te recomendó alguien?</label>
+      <input type="text" id="referido" name="referido" placeholder="Nombre de la persona o embajadora que te recomendó">
     </div>
 
     <div class="field">
@@ -277,17 +282,13 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
         <label for="experiencia_previa">¿Ya tuviste personal doméstico antes?</label>
         <textarea id="experiencia_previa" name="experiencia_previa" placeholder="Contanos cómo fue la experiencia, si querés"></textarea>
       </div>
-      <div class="field">
-        <label for="referido">¿Te recomendó alguien?</label>
-        <input type="text" id="referido" name="referido" placeholder="Nombre de la familia socia o embajadora">
-      </div>
     </div>
   </details>
 
   <div class="field">
     <div class="check-row">
       <input type="checkbox" id="acepta" name="acepta" required>
-      <label for="acepta">Leí y acepto las <a href="familias.html#condiciones" target="_blank">condiciones de búsqueda permanente</a> y, si corresponde, las <a href="membresia.html" target="_blank">condiciones de la membresía</a>. *</label>
+      <label for="acepta">Leí y acepto las <a href="familias.html#condiciones" target="_blank">condiciones de contratación fija</a> y el <a href="aviso-legal.html" target="_blank">aviso legal</a>. *</label>
     </div>
   </div>
 
@@ -329,7 +330,7 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxwvVHRBYq16zQTA4f3v0EmOeXxLi_llVGaqfxspCqa1vdLNYnEu_YF5WmOoFJf_Z_u9w/exec";
 const NUMERO_WHATSAPP = '5493875488458';
 
-// Preseleccionar modalidad si viene por parámetro (?modalidad=permanente / ?modalidad=membresia)
+// Preseleccionar modalidad si viene por parámetro (?modalidad=permanente / ?modalidad=registro)
 const params = new URLSearchParams(window.location.search);
 const modalidadPre = params.get('modalidad');
 if (modalidadPre) {
@@ -354,7 +355,6 @@ const refPre = params.get('ref');
 if (refPre) {
   document.getElementById('referido').value = refPre;
   document.getElementById('como_te_enteraste').value = 'recomendacion';
-  document.getElementById('mas-detalles').open = true;
 } else if (params.get('fbclid') || params.get('utm_source') === 'meta') {
   // Llega desde un anuncio de Meta: se marca solo el origen
   document.getElementById('como_te_enteraste').value = 'anuncio';
@@ -390,7 +390,7 @@ form.addEventListener('submit', function(e){
   .then(r => r.json())
   .then(res => {
     if (res.ok) {
-      const msg = encodeURIComponent(`Hola! Soy ${data.nombre}, acabo de completar el formulario de BeeWork Hogar (${data.modalidad === 'membresia_premium' ? 'membresía Premium' : data.modalidad === 'membresia' ? 'membresía' : 'búsqueda permanente'}).`);
+      const msg = encodeURIComponent(`Hola! Soy ${data.nombre}, acabo de completar el formulario de BeeWork Hogar (${data.modalidad === 'registro' ? 'registro gratis' : 'contratación fija'}).`);
       document.getElementById('wa-success').href = `https://wa.me/${NUMERO_WHATSAPP}?text=${msg}`;
       form.style.display = 'none';
       document.getElementById('success').style.display = 'block';
