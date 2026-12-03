@@ -211,13 +211,12 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
       <label>Modalidad *</label>
       <div class="chip-group" id="grupo-modalidad">
         <label class="chip"><input type="radio" name="modalidad" value="permanente" required><span>Contratación fija ($300.000 en 2 pagos)</span></label>
-        <label class="chip"><input type="radio" name="modalidad" value="registro"><span>Solo registrarme (gratis)</span></label>
       </div>
     </div>
 
     <div class="field">
       <label for="referido">¿Te recomendó alguien?</label>
-      <input type="text" id="referido" name="referido" placeholder="Nombre de la persona o embajadora que te recomendó">
+      <input type="text" id="referido" name="referido" placeholder="Nombre o código de la embajadora que te recomendó">
     </div>
 
     <div class="field">
@@ -330,7 +329,7 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxwvVHRBYq16zQTA4f3v0EmOeXxLi_llVGaqfxspCqa1vdLNYnEu_YF5WmOoFJf_Z_u9w/exec";
 const NUMERO_WHATSAPP = '5493875488458';
 
-// Preseleccionar modalidad si viene por parámetro (?modalidad=permanente / ?modalidad=registro)
+// Preseleccionar modalidad si viene por parámetro (?modalidad=permanente)
 const params = new URLSearchParams(window.location.search);
 const modalidadPre = params.get('modalidad');
 if (modalidadPre) {
@@ -351,7 +350,8 @@ document.querySelectorAll('#grupo-servicio input').forEach(input => {
 });
 
 // Referida / embajadora: ?ref=Nombre precarga quién recomendó
-const refPre = params.get('ref');
+let refPre = params.get('ref');
+try { if (refPre) sessionStorage.setItem('bw_ref', refPre); else refPre = sessionStorage.getItem('bw_ref'); } catch (e) {}
 if (refPre) {
   document.getElementById('referido').value = refPre;
   document.getElementById('como_te_enteraste').value = 'recomendacion';
@@ -390,7 +390,7 @@ form.addEventListener('submit', function(e){
   .then(r => r.json())
   .then(res => {
     if (res.ok) {
-      const msg = encodeURIComponent(`Hola! Soy ${data.nombre}, acabo de completar el formulario de BeeWork Hogar (${data.modalidad === 'registro' ? 'registro gratis' : 'contratación fija'}).`);
+      const msg = encodeURIComponent(`Hola! Soy ${data.nombre}, acabo de completar el formulario de BeeWork Hogar (contratación fija).`);
       document.getElementById('wa-success').href = `https://wa.me/${NUMERO_WHATSAPP}?text=${msg}`;
       form.style.display = 'none';
       document.getElementById('success').style.display = 'block';

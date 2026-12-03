@@ -278,7 +278,7 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
 <div class="wrap">
 <div class="section-title">Cómo trabajar con nosotros</div>
 <h2>Un solo honorario, en dos pagos</h2>
-<p class="section-sub">Nos enfocamos en contrataciones fijas. Si todavía no lo necesitás, registrate gratis y te acompañamos cuando llegue el momento.</p>
+<p class="section-sub">Nos enfocamos en contrataciones fijas. Y si conocés a otra familia que busca, recomendala y ganá.</p>
 <div class="modalidad-grid">
 
 <div class="modalidad-card featured">
@@ -297,16 +297,16 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
 </div>
 
 <div class="modalidad-card">
-<span class="modalidad-badge">Gratis</span>
-<h3>Registro de familias</h3>
-<div class="modalidad-price">$0</div>
-<p class="desc">Sumá a tu familia a la comunidad BeeWork Hogar sin costo y sin compromiso.</p>
+<span class="modalidad-badge">Programa de embajadoras</span>
+<h3>¿Conocés a una familia que busca?</h3>
+<div class="modalidad-price">$75.000 <small>por familia</small></div>
+<p class="desc">Recomendala con tu link personal. Si contrata y la persona queda, cobrás.</p>
 <div class="modalidad-list">
-<div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg> Dejás tus datos y lo que vas a necesitar</div>
-<div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg> Cuando decidas buscar a alguien fijo, arrancamos desde ahí</div>
-<div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg> Si recomendás a otra familia, podés sumarte como embajadora</div>
+<div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg> Te anotás gratis y recibís tu link al instante</div>
+<div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg> No hace falta ser clienta</div>
+<div class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg> Cobrás a los 30 días, cuando la persona queda</div>
 </div>
-<a class="btn-primary outline" href="familia-form.html?modalidad=registro">Registrarme gratis</a>
+<a class="btn-primary outline" href="embajadora-form.html">Quiero ser embajadora</a>
 </div>
 
 </div>
@@ -428,7 +428,7 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
 <div class="final-cta">
 <div class="section-title">Ya sabés cómo trabajamos</div>
 <h2>Empezá tu búsqueda</h2>
-<p>Contratación fija en dos pagos, o registro gratis si todavía no lo necesitás.</p>
+<p>Contratación fija en dos pagos. La segunda parte, recién cuando la persona queda.</p>
 <a href="#modalidades" class="btn-primary" style="justify-content:center;">
 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
 Ver precio y empezar
@@ -452,5 +452,16 @@ Ver precio y empezar
 </footer>
 
 
+<script>
+// Link de embajadora: ?ref=CODIGO se guarda y viaja hasta el formulario de familias
+(function(){try{
+  var p=new URLSearchParams(location.search), r=p.get('ref');
+  if(r){sessionStorage.setItem('bw_ref',r);}else{r=sessionStorage.getItem('bw_ref');}
+  if(!r)return;
+  document.querySelectorAll('a[href*="familia-form.html"]').forEach(function(a){
+    var u=new URL(a.getAttribute('href'),location.href); u.searchParams.set('ref',r); a.setAttribute('href',u.pathname.split('/').pop()+u.search+u.hash);
+  });
+}catch(e){}})();
+</script>
 </body>
 </html>
