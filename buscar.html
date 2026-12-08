@@ -310,6 +310,7 @@
   });
   $('d-accion').addEventListener('click', async function () {
     var m = $('d-msg');
+    if (DEMO) return bw.msg(m, 'En la página real, este botón lleva a crear la cuenta y pedir el pase.', 'ok');
     try { localStorage.setItem('bw_pedido', JSON.stringify(pedidoActual)); } catch (e) {}
     if (!sesion) { location.href = bw.base + 'cuenta.html?tipo=familia'; return; }
     if (!pase || pase.estado !== 'activo') { location.href = bw.base + 'familia.html'; return; }
@@ -341,7 +342,18 @@
     $('nav-cuenta').textContent = 'Mi cuenta'; $('nav-cuenta').href = 'familia.html';
     bw.db.rpc('mi_pase').then(function (mp) { pase = (mp.data || [])[0] || null; });
   });
-  bw.db.rpc('buscar_perfiles').then(function (r) {
+  var DEMO = /[?&]demo/.test(location.search);
+  var EJEMPLOS = [
+    { id: 'demo-1', nombre: 'Marta', inicial: 'R', localidad: 'Salta Capital', barrio: 'Tres Cerritos', roles: ['casas'], modalidades: ['fija', 'hora'], dias: ['lun', 'mar', 'mie', 'jue', 'vie'], franjas: ['manana', 'tarde'], sobre_mi: 'Trabajo en casas de familia desde hace ocho años. Me ocupo de la limpieza general, el lavado, el planchado y la cocina de todos los días.', anios_experiencia: 8, sello_antecedentes: true, sello_test: true, sello_entrevista: true, vision_beework: 'Ordenada y constante. Trabajó seis años en la misma casa. Ideal para una familia con rutinas definidas que busca a alguien estable.', recomendada: true, referencias_validadas: 3, referencias: [{ nombre: 'Laura', barrio: 'Tres Cerritos', tiempo: 'Más de 3 años', comentario: 'Muy prolija y de total confianza. La volvería a contratar sin dudar.' }, { nombre: 'Cecilia', barrio: 'San Lorenzo', tiempo: 'Entre 1 y 3 años', comentario: 'Responsable y muy cuidadosa con las cosas de la casa.' }] },
+    { id: 'demo-2', nombre: 'Rosa', inicial: 'M', localidad: 'Cerrillos', barrio: '', roles: ['ninera', 'casas'], modalidades: ['hora', 'unica'], dias: ['lun', 'mie', 'vie', 'sab'], franjas: ['tarde', 'noche'], sobre_mi: 'Cuidé niños de todas las edades durante doce años. Me gusta jugar con ellos y ayudarlos con la tarea.', anios_experiencia: 12, sello_antecedentes: true, sello_test: true, sello_entrevista: false, vision_beework: 'Cálida con los niños y resolutiva en la cocina.', recomendada: false, referencias_validadas: 1, referencias: [{ nombre: 'Gabriela', barrio: 'El Tipal', tiempo: 'Entre 1 y 3 años', comentario: 'Mis hijos la adoran. Siempre puntual.' }] },
+    { id: 'demo-3', nombre: 'Daniel', inicial: 'T', localidad: 'Salta Capital', barrio: 'Zona sur', roles: ['mayores'], modalidades: ['fija'], dias: ['lun', 'mar', 'mie', 'jue', 'vie', 'sab'], franjas: ['manana', 'noche'], sobre_mi: 'Acompaño a adultos mayores. Hice el curso de cuidador y tengo experiencia con movilidad reducida y medicación.', anios_experiencia: 5, sello_antecedentes: true, sello_test: true, sello_entrevista: false, vision_beework: null, recomendada: false, referencias_validadas: 0, referencias: [] },
+    { id: 'demo-4', nombre: 'Silvia', inicial: 'G', localidad: 'Salta Capital', barrio: 'Castañares', roles: ['casas'], modalidades: ['hora', 'unica'], dias: ['mar', 'jue'], franjas: ['manana'], sobre_mi: 'Hago limpieza por hora. Soy rápida y detallista, y llevo mis propios productos si hace falta.', anios_experiencia: 3, sello_antecedentes: true, sello_test: false, sello_entrevista: false, vision_beework: null, recomendada: false, referencias_validadas: 0, referencias: [] }
+  ];
+  if (DEMO) {
+    var av = el('p', { 'class': 'aviso', style: 'margin-top:22px' }, 'Vista de ejemplo: estos cuatro perfiles son inventados, para ver cómo queda la página.');
+    $('filtros').parentNode.insertBefore(av, $('filtros').nextSibling);
+  }
+  (DEMO ? Promise.resolve({ data: EJEMPLOS }) : bw.db.rpc('buscar_perfiles')).then(function (r) {
     if (r.error) { $('cuenta').textContent = 'No pudimos cargar los perfiles. Probá de nuevo en un momento.'; return; }
     TODOS = (r.data || []).slice().sort(function (a, b) { return (nivel(b) - nivel(a)) || ((b.referencias_validadas || 0) - (a.referencias_validadas || 0)); });
     if (!TODOS.length) {
