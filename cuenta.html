@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Mi cuenta — BeeWork Hogar</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plataforma.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="BeeWork Hogar, inicio">
+      <svg viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="45,8 65,8 75,26 65,44 45,44 35,26" fill="#C1642F"/>
+        <polygon points="10,30 30,30 40,48 30,66 10,66 0,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="80,30 100,30 110,48 100,66 80,66 70,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="45,52 65,52 75,70 65,88 45,88 35,70" fill="#5C4A3A"/>
+      </svg>
+      <span class="brand-word"><span class="brand-be">BEEWORK</span><span class="brand-ho">HOGAR</span></span>
+    </a>
+    <nav class="topnav"><a href="index.html">Volver al inicio</a></nav>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Tu cuenta en BeeWork Hogar</h1>
+    <p>Creá tu perfil gratis, cargá tu documentación una sola vez y dejá que las familias de Salta te encuentren.</p>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <div class="card auth">
+      <div id="vista-acceso">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" id="tab-crear" aria-selected="true">Crear cuenta</button>
+          <button type="button" role="tab" id="tab-ingresar" aria-selected="false">Ya tengo cuenta</button>
+        </div>
+        <form id="form-acceso" class="stack" novalidate>
+          <label class="f">Mail
+            <input type="email" id="email" autocomplete="email" required>
+          </label>
+          <label class="f">Contraseña <small id="pass-ayuda">Al menos 8 caracteres.</small>
+            <input type="password" id="pass" autocomplete="new-password" minlength="8" required>
+          </label>
+          <label class="check" id="fila-terminos">
+            <input type="checkbox" id="terminos">
+            <span>Leí y acepto el <a href="aviso-legal.html" target="_blank" rel="noopener">aviso legal</a> y el uso de mis datos para armar mi perfil.</span>
+          </label>
+          <button type="submit" class="btn full" id="btn-acceso">Crear mi cuenta gratis</button>
+          <p class="msg" id="msg" role="status" aria-live="polite"></p>
+          <button type="button" class="btn sec sm hidden" id="btn-olvide">Olvidé mi contraseña</button>
+        </form>
+      </div>
+
+      <div id="vista-mail" class="stack hidden">
+        <h2>Revisá tu mail</h2>
+        <p>Te mandamos un enlace a <strong id="mail-enviado"></strong>. Tocalo para confirmar tu cuenta y seguir con tu perfil.</p>
+        <p class="hint">Si no lo ves en unos minutos, mirá en correo no deseado.</p>
+      </div>
+
+      <div id="vista-nueva" class="stack hidden">
+        <h2>Elegí una contraseña nueva</h2>
+        <form id="form-nueva" class="stack" novalidate>
+          <label class="f">Contraseña nueva <small>Al menos 8 caracteres.</small>
+            <input type="password" id="pass-nueva" autocomplete="new-password" minlength="8" required>
+          </label>
+          <button type="submit" class="btn full">Guardar contraseña</button>
+          <p class="msg" id="msg-nueva" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Un servicio de BeeWork SRL · <a href="aviso-legal.html">Aviso legal</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="plataforma.js"></script>
+<script>
+(function () {
+  var $ = bw.$, db = bw.db, modo = 'crear';
+  var destino = bw.base + 'mi-perfil.html';
+
+  function ponerModo(m) {
+    modo = m;
+    $('tab-crear').setAttribute('aria-selected', m === 'crear');
+    $('tab-ingresar').setAttribute('aria-selected', m === 'ingresar');
+    $('btn-acceso').textContent = m === 'crear' ? 'Crear mi cuenta gratis' : 'Ingresar';
+    $('fila-terminos').classList.toggle('hidden', m !== 'crear');
+    $('pass-ayuda').classList.toggle('hidden', m !== 'crear');
+    $('btn-olvide').classList.toggle('hidden', m !== 'ingresar');
+    $('pass').setAttribute('autocomplete', m === 'crear' ? 'new-password' : 'current-password');
+    bw.msg($('msg'), '');
+  }
+  function ver(id) {
+    ['vista-acceso', 'vista-mail', 'vista-nueva'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); });
+  }
+  $('tab-crear').addEventListener('click', function () { ponerModo('crear'); });
+  $('tab-ingresar').addEventListener('click', function () { ponerModo('ingresar'); });
+
+  $('form-acceso').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var email = $('email').value.trim(), pass = $('pass').value, m = $('msg');
+    if (!/^\S+@\S+\.\S+$/.test(email)) return bw.msg(m, 'Escribí un mail válido.', 'err');
+    if (pass.length < 8) return bw.msg(m, 'La contraseña tiene que tener al menos 8 caracteres.', 'err');
+    if (modo === 'crear' && !$('terminos').checked) return bw.msg(m, 'Para crear la cuenta tenés que aceptar el aviso legal.', 'err');
+    $('btn-acceso').disabled = true; bw.msg(m, 'Un momento…');
+    try {
+      if (modo === 'crear') {
+        var r = await db.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: destino, data: { tipo: 'trabajadora' } } });
+        if (r.error) throw r.error;
+        if (r.data.session) { location.href = destino; return; }
+        if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) {
+          bw.msg(m, 'Ese mail ya tiene cuenta. Probá ingresar.', 'err');
+        } else { $('mail-enviado').textContent = email; ver('vista-mail'); }
+      } else {
+        var s = await db.auth.signInWithPassword({ email: email, password: pass });
+        if (s.error) throw s.error;
+        location.href = destino;
+      }
+    } catch (e) { bw.msg(m, bw.errorTexto(e), 'err'); }
+    $('btn-acceso').disabled = false;
+  });
+
+  $('btn-olvide').addEventListener('click', async function () {
+    var email = $('email').value.trim(), m = $('msg');
+    if (!/^\S+@\S+\.\S+$/.test(email)) return bw.msg(m, 'Escribí tu mail arriba y volvé a tocar este botón.', 'err');
+    var r = await db.auth.resetPasswordForEmail(email, { redirectTo: bw.base + 'cuenta.html' });
+    if (r.error) return bw.msg(m, bw.errorTexto(r.error), 'err');
+    bw.msg(m, 'Te mandamos un mail para elegir una contraseña nueva.', 'ok');
+  });
+
+  $('form-nueva').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var p = $('pass-nueva').value, m = $('msg-nueva');
+    if (p.length < 8) return bw.msg(m, 'La contraseña tiene que tener al menos 8 caracteres.', 'err');
+    var r = await db.auth.updateUser({ password: p });
+    if (r.error) return bw.msg(m, bw.errorTexto(r.error), 'err');
+    location.href = destino;
+  });
+
+  var recuperando = /type=recovery/.test(location.hash);
+  db.auth.onAuthStateChange(function (evento) {
+    if (evento === 'PASSWORD_RECOVERY') { recuperando = true; ver('vista-nueva'); }
+  });
+  db.auth.getSession().then(function (r) {
+    if (r.data.session && !recuperando) location.replace(destino);
+  });
+  if (/[?&]ingresar/.test(location.search)) ponerModo('ingresar');
+})();
+</script>
+</body>
+</html>

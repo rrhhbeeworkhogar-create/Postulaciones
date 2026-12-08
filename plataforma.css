@@ -1,0 +1,80 @@
+/* BeeWork Hogar · Plataforma (cuenta y perfil) */
+:root{
+  --terracota:#C1642F; --terracota-d:#A54F22; --arena:#EFE4D3; --arena-osc:#E4D2B8;
+  --cafe:#5C4A3A; --cafe-d:#3E3226; --card:#FFFDF8; --text:#4A3A2C; --text-dim:#6F6048;
+  --line:rgba(92,74,58,0.18); --ok:#3F6B4A; --aviso:#8A3F16; --aviso-bg:#F6E3D6;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--arena);color:var(--text);font-family:'Poppins',sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;}
+a{color:var(--cafe);}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px;}
+.topbar{background:var(--card);border-bottom:1px solid var(--line);padding:14px 0;}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.brand svg{width:34px;display:block;}
+.brand-word{display:flex;flex-direction:column;line-height:1.05;}
+.brand-be{font-weight:700;font-size:14px;letter-spacing:1.6px;color:var(--terracota);}
+.brand-ho{font-weight:600;font-size:9px;letter-spacing:2.8px;color:var(--cafe);}
+.topnav{display:flex;align-items:center;gap:16px;font-size:14px;font-weight:600;}
+.topnav a{text-decoration:none;padding:10px 0;}
+.hero{background:var(--cafe);color:#fff;padding:36px 0 64px;}
+.hero h1{font-size:clamp(26px,4vw,36px);line-height:1.15;font-weight:700;}
+.hero p{margin-top:8px;font-size:16px;color:var(--arena);max-width:640px;}
+main{margin-top:-36px;padding-bottom:56px;}
+.grid{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;}
+.col-side{flex:1 1 320px;min-width:0;position:sticky;top:16px;}
+.col-main{flex:999 1 520px;min-width:0;display:flex;flex-direction:column;gap:22px;}
+@media (max-width:900px){.col-side{position:static;}}
+.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 8px 24px rgba(92,74,58,0.10);}
+.card h2{font-size:19px;font-weight:700;color:var(--cafe);}
+.card .sub{font-size:14px;color:var(--text-dim);margin-top:4px;}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:5px 11px;background:var(--arena);color:var(--cafe);white-space:nowrap;}
+.pill.ok{background:var(--cafe);color:#fff;}
+.pill.aviso{background:var(--aviso-bg);color:var(--aviso);}
+.bar{height:10px;border-radius:999px;background:var(--arena);overflow:hidden;margin:12px 0;}
+.bar > div{height:100%;background:var(--terracota);width:0;transition:width .3s ease;}
+.aviso{background:var(--aviso-bg);color:var(--aviso);border-radius:12px;padding:12px 14px;font-size:14px;}
+.aviso.ok{background:#E3EEDF;color:var(--ok);}
+.steps{list-style:none;margin-top:12px;}
+.steps li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px;}
+.steps li:last-child{border-bottom:0;}
+.steps a{text-decoration:none;display:flex;align-items:center;gap:10px;min-height:28px;}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid #C9B49A;flex:none;}
+.dot.on{background:var(--cafe);border-color:var(--cafe);}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--cafe);}
+label.f small{font-weight:400;color:var(--text-dim);}
+input[type=text],input[type=email],input[type=password],input[type=tel],input[type=date],input[type=number],textarea,select{
+  font-family:inherit;font-size:16px;color:var(--text);background:#fff;border:1px solid #D9C7AD;border-radius:10px;padding:12px;width:100%;min-height:48px;}
+textarea{min-height:110px;resize:vertical;}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid rgba(193,100,47,0.45);outline-offset:2px;}
+.chips{display:flex;flex-wrap:wrap;gap:10px;}
+.chip{font-family:inherit;font-size:14px;font-weight:600;color:var(--cafe);background:#fff;border:1.5px solid #D9C7AD;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer;}
+.chip[aria-pressed=true]{background:var(--cafe);border-color:var(--cafe);color:#fff;}
+.group-title{font-size:14px;font-weight:700;color:var(--cafe);margin:16px 0 8px;}
+.btn{font-family:inherit;font-size:16px;font-weight:700;border:0;border-radius:12px;padding:14px 22px;min-height:48px;cursor:pointer;background:var(--cafe);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.btn:hover{background:var(--cafe-d);}
+.btn[disabled]{opacity:.5;cursor:not-allowed;}
+.btn.sec{background:#fff;color:var(--cafe);border:1.5px solid var(--cafe);}
+.btn.sm{font-size:14px;padding:10px 16px;min-height:44px;}
+.btn.full{width:100%;}
+.row-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;}
+.msg{font-size:14px;font-weight:600;min-height:20px;}
+.msg.err{color:#9B2C1F;} .msg.ok{color:var(--ok);}
+.doc{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);}
+.doc:last-of-type{border-bottom:0;}
+.doc-info{flex:1 1 240px;}
+.doc-info strong{display:block;font-size:15px;color:var(--cafe);}
+.doc-info a{font-size:13px;}
+.doc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.hint{font-size:13px;color:var(--text-dim);margin-top:10px;}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin-top:12px;}
+.check input{width:22px;height:22px;margin-top:1px;flex:none;accent-color:var(--cafe);}
+.auth{max-width:460px;margin:0 auto;}
+.tabs{display:flex;background:var(--arena);border-radius:12px;padding:4px;gap:4px;margin-bottom:18px;}
+.tabs button{flex:1;font-family:inherit;font-size:15px;font-weight:600;border:0;border-radius:9px;min-height:44px;background:transparent;color:var(--cafe);cursor:pointer;}
+.tabs button[aria-selected=true]{background:#fff;box-shadow:0 2px 6px rgba(92,74,58,0.12);}
+.stack{display:flex;flex-direction:column;gap:14px;}
+.hidden{display:none !important;}
+footer{text-align:center;font-size:13px;color:var(--text-dim);padding:28px 20px 40px;}
