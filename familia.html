@@ -120,7 +120,7 @@
     txt.className = 'aviso' + (estado === 'activo' ? ' ok' : '');
     if (estado === 'activo') {
       pill.textContent = 'Activo'; pill.className = 'pill ok';
-      txt.textContent = 'Tu pase vence el ' + fecha(x.vence) + '. Usaste ' + x.usados + ' de ' + x.max_contactos + ' contactos.';
+      txt.textContent = 'Tu pase vence el ' + fecha(x.vence) + '. Usaste ' + x.usados + ' de ' + x.max_contactos + ' contactos. Si en 7 días no pudiste hablar con nadie, escribinos y te lo extendemos 30 días más sin cargo.';
       $('pase-barra').style.width = Math.round(x.usados / x.max_contactos * 100) + '%';
       $('pase-barra-box').setAttribute('aria-label', x.usados + ' de ' + x.max_contactos + ' contactos usados');
     } else if (estado === 'pendiente') {

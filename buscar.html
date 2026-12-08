@@ -112,7 +112,7 @@
     </div>
 
     <div class="pasos3" id="como">
-      <div class="paso"><span aria-hidden="true">1</span><h3>Buscá gratis</h3><p>Mirá el nivel de verificación, las referencias validadas y la Visión BeeWork de cada persona.</p></div>
+      <div class="paso"><span aria-hidden="true">1</span><h3>Buscá gratis</h3><p>Mirá qué verificamos, las referencias validadas y la Visión BeeWork de cada persona.</p></div>
       <div class="paso"><span aria-hidden="true">2</span><h3>Contanos qué necesitás</h3><p>Modalidad, días y horarios. Con eso ves tu cotización y la garantía que te corresponde.</p></div>
       <div class="paso"><span aria-hidden="true">3</span><h3>Activá tu pase</h3><p>Se habilita el contacto y arreglás directo la entrevista. El sueldo lo acordás con la persona.</p></div>
     </div>
@@ -124,7 +124,7 @@
   <div class="dlg-body">
     <div class="sellos-fila" id="d-sellos"></div>
     <div id="d-ruta"></div>
-    <p class="hint" style="margin:0">Cada perfil muestra hasta dónde llegó su verificación. Vos elegís con qué nivel te sentís cómoda o cómodo.</p>
+    <p class="hint" style="margin:0">Cada perfil muestra hasta dónde llegó su verificación. Vos elegís con qué verificaciones te sentís cómoda o cómodo.</p>
     <div><h3>Sobre mí</h3><p id="d-sobre"></p></div>
     <div class="vision" id="d-vision-box"><b>VISIÓN BEEWORK</b><p id="d-vision" style="display:block;-webkit-line-clamp:unset"></p></div>
     <div id="d-refs-box"><h3>Lo que dicen quienes ya contrataron a esta persona</h3><div id="d-refs"></div></div>
@@ -170,7 +170,7 @@
   var MOD = { fija: 'Fija', hora: 'Por hora semanal', unica: 'Por única vez' };
   var DIA = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
   var FRA = { manana: 'mañana', tarde: 'tarde', noche: 'noche' };
-  var PASE = ['$15.000', 'Pase de 30 días. Te habilita el contacto de hasta 5 perfiles validados.'];
+  var PASE = ['$15.000', 'Pase de 30 días. Te habilita el contacto de hasta 5 perfiles validados. Si en 7 días no pudiste hablar con nadie, te lo extendemos 30 días más sin cargo.'];
   var EXTRA = {
     fija: '¿Preferís que la busquemos nosotros? Tenemos un servicio adicional de búsqueda fija, con 30 días de garantía. Pedilo en el mismo mensaje.',
     hora: 'Con el pase coordinás directo los días y horarios con la persona.',
@@ -190,7 +190,7 @@
   function zona(p) { return [p.localidad, p.barrio].filter(Boolean).join(' · ') || 'Salta'; }
   function sellos(p, cont) {
     cont.textContent = '';
-    cont.appendChild(el('span', { 'class': 'pill ok' }, nivel(p) === 4 ? 'Perfil completo' : 'Nivel ' + nivel(p) + ' de 4'));
+    cont.appendChild(el('span', { 'class': 'pill ok' }, nivel(p) === 4 ? 'Verificación completa' : nivel(p) + ' de 4 verificaciones'));
     if (p.sello_antecedentes) cont.appendChild(el('span', { 'class': 'pill' }, 'Antecedentes revisados'));
     if (p.referencias_validadas > 0) cont.appendChild(el('span', { 'class': 'pill ok' }, p.referencias_validadas === 1 ? '1 referencia validada' : p.referencias_validadas + ' referencias validadas'));
     else if (p.sello_referencias) cont.appendChild(el('span', { 'class': 'pill' }, 'Referencias verificadas'));
@@ -204,7 +204,7 @@
   ];
   function nivel(p) { return PASOS.filter(function (s) { return s[1](p); }).length; }
   function ruta(p) {
-    var r = el('div', { 'class': 'ruta', role: 'img', 'aria-label': 'Nivel ' + nivel(p) + ' de 4: ' + PASOS.map(function (s) { return s[0] + (s[1](p) ? ' hecho' : ' pendiente'); }).join(', ') });
+    var r = el('div', { 'class': 'ruta', role: 'img', 'aria-label': nivel(p) + ' de 4 verificaciones: ' + PASOS.map(function (s) { return s[0] + (s[1](p) ? ' hecho' : ' pendiente'); }).join(', ') });
     PASOS.forEach(function (s, i) {
       var d = el('div', { 'class': 'p' + (s[1](p) ? ' on' : '') });
       d.appendChild(el('span', { 'class': 'n' }, String(i + 1)));
