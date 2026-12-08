@@ -70,7 +70,7 @@
       </svg>
       <span class="brand-word"><span class="brand-be">BEEWORK</span><span class="brand-ho">HOGAR</span></span>
     </a>
-    <nav class="topnav"><a href="cuenta.html">Quiero trabajar</a><a href="familias.html">Cómo funciona</a></nav>
+    <nav class="topnav"><a href="cuenta.html">Quiero trabajar</a><a href="cuenta.html?tipo=familia&ingresar" id="nav-cuenta">Ingresar</a></nav>
   </div>
 </div>
 
@@ -145,7 +145,13 @@
       <p id="d-fee-nota" style="font-size:14px"></p>
       <p id="d-garantia" style="font-size:14px;margin-top:6px"></p>
       <p class="hint">El teléfono se habilita al activar el pedido. El sueldo lo acordás y lo pagás directo a la persona.</p>
-      <div class="dlg-actions" style="margin-top:12px"><a class="btn" id="d-wa" target="_blank" rel="noopener">Quiero mi pase</a></div>
+      <div class="dlg-actions" style="margin-top:12px"><button type="button" class="btn" id="d-accion">Quiero mi pase</button><a class="btn sec" id="d-wa" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>
+      <p class="msg" id="d-msg" role="status" aria-live="polite" style="margin-top:8px"></p>
+    </div>
+    <div class="precio hidden" id="d-contacto">
+      <h3>Contacto habilitado</h3>
+      <strong id="c-nombre" style="font-size:22px"></strong>
+      <div class="dlg-actions" style="margin-top:10px"><a class="btn sec" id="c-tel"></a><a class="btn" id="c-wa" target="_blank" rel="noopener">Escribirle por WhatsApp</a></div>
     </div>
     <div class="dlg-actions">
       <button type="button" class="btn sec" id="d-cerrar">Cerrar</button>
@@ -170,7 +176,7 @@
     hora: 'Con el pase coordinás directo los días y horarios con la persona.',
     unica: 'Con el pase coordinás directo la fecha con la persona.'
   };
-  var DIAS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'], perfilAbierto = null;
+  var DIAS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'], perfilAbierto = null, sesion = null, pase = null, pedidoActual = {};
   var WA = 'https://wa.me/543875488458?text=';
 
   function el(tag, attrs, texto) {
@@ -284,7 +290,7 @@
       b.addEventListener('click', function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); $('p-resultado').classList.add('hidden'); });
       pd.appendChild(b);
     });
-    $('p-resultado').classList.add('hidden'); bw.msg($('p-msg'), '');
+    $('p-resultado').classList.add('hidden'); $('d-contacto').classList.add('hidden'); bw.msg($('p-msg'), ''); bw.msg($('d-msg'), '');
     $('dlg').showModal();
   }
   $('p-cotizar').addEventListener('click', function () {
@@ -296,7 +302,32 @@
     $('d-fee-nota').textContent = PASE[1];
     $('d-garantia').textContent = EXTRA[mod];
     $('d-wa').href = WA + encodeURIComponent('Hola, vi el perfil de ' + nombre(p) + ' en el buscador y quiero el pase para contactar. Modalidad: ' + MOD[mod] + '. Días: ' + lista(dias, DIA) + '. Horario: ' + (FRA[fra] || fra) + '.');
+    pedidoActual = { perfil: nombre(p), perfil_id: p.id, modalidad: mod, dias: dias, horario: fra, rol: (p.roles || [])[0] || null };
+    var activo = pase && pase.estado === 'activo';
+    $('d-accion').textContent = activo ? 'Ver su contacto' : (pase && pase.estado === 'pendiente' ? 'Ya pediste tu pase: ver mi cuenta' : (sesion ? 'Pedir mi pase' : 'Crear mi cuenta gratis y pedir el pase'));
+    if (activo) { $('d-fee').textContent = 'Pase activo'; $('d-fee-nota').textContent = 'Usaste ' + pase.usados + ' de ' + pase.max_contactos + ' contactos.'; }
     $('p-resultado').classList.remove('hidden');
+  });
+  $('d-accion').addEventListener('click', async function () {
+    var m = $('d-msg');
+    try { localStorage.setItem('bw_pedido', JSON.stringify(pedidoActual)); } catch (e) {}
+    if (!sesion) { location.href = bw.base + 'cuenta.html?tipo=familia'; return; }
+    if (!pase || pase.estado !== 'activo') { location.href = bw.base + 'familia.html'; return; }
+    this.disabled = true; bw.msg(m, 'Un momento…');
+    var r = await bw.db.rpc('contactar', { p_trabajadora: perfilAbierto.id });
+    this.disabled = false;
+    if (r.error) return bw.msg(m, bw.errorTexto(r.error), 'err');
+    var d = r.data || {};
+    if (d.estado === 'limite') return bw.msg(m, 'Ya usaste todos los contactos de tu pase.', 'err');
+    if (d.estado === 'sin_pase') { location.href = bw.base + 'familia.html'; return; }
+    if (d.estado !== 'ok') return bw.msg(m, 'Este perfil ya no está disponible.', 'err');
+    bw.msg(m, '');
+    var n = String(d.telefono || '').replace(/\D/g, '');
+    $('c-nombre').textContent = ((d.nombre || '') + ' ' + (d.apellido || '')).trim();
+    $('c-tel').textContent = d.telefono || 'Sin celular'; $('c-tel').href = 'tel:+54' + n;
+    $('c-wa').href = 'https://wa.me/54' + n + '?text=' + encodeURIComponent('Hola ' + (d.nombre || '') + ', te escribo porque vi tu perfil en BeeWork Hogar.');
+    $('d-contacto').classList.remove('hidden');
+    var mp = await bw.db.rpc('mi_pase'); pase = (mp.data || [])[0] || null;
   });
   ['p-mod', 'p-fra'].forEach(function (id) { $(id).addEventListener('change', function () { $('p-resultado').classList.add('hidden'); }); });
   $('d-cerrar').addEventListener('click', function () { $('dlg').close(); });
@@ -304,6 +335,12 @@
   ['f-rol', 'f-mod', 'f-fra'].forEach(function (id) { $(id).addEventListener('change', pintar); });
   $('f-zona').addEventListener('input', pintar);
 
+  bw.db.auth.getSession().then(function (s) {
+    sesion = s.data.session;
+    if (!sesion) return;
+    $('nav-cuenta').textContent = 'Mi cuenta'; $('nav-cuenta').href = 'familia.html';
+    bw.db.rpc('mi_pase').then(function (mp) { pase = (mp.data || [])[0] || null; });
+  });
   bw.db.rpc('buscar_perfiles').then(function (r) {
     if (r.error) { $('cuenta').textContent = 'No pudimos cargar los perfiles. Probá de nuevo en un momento.'; return; }
     TODOS = (r.data || []).slice().sort(function (a, b) { return (nivel(b) - nivel(a)) || ((b.referencias_validadas || 0) - (a.referencias_validadas || 0)); });

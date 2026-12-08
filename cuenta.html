@@ -49,7 +49,7 @@
           </label>
           <label class="check" id="fila-terminos">
             <input type="checkbox" id="terminos">
-            <span>Leí y acepto el <a href="aviso-legal.html" target="_blank" rel="noopener">aviso legal</a> y el uso de mis datos para armar mi perfil.</span>
+            <span>Leí y acepto el <a href="aviso-legal.html" target="_blank" rel="noopener">aviso legal</a> y el uso de mis datos en la plataforma.</span>
           </label>
           <button type="submit" class="btn full" id="btn-acceso">Crear mi cuenta gratis</button>
           <p class="msg" id="msg" role="status" aria-live="polite"></p>
@@ -84,7 +84,12 @@
 <script>
 (function () {
   var $ = bw.$, db = bw.db, modo = 'crear';
-  var destino = bw.base + 'mi-perfil.html';
+  var esFamilia = /[?&]tipo=familia/.test(location.search);
+  var destino = bw.base + (esFamilia ? 'familia.html' : 'mi-perfil.html');
+  if (esFamilia) {
+    document.querySelector('.hero h1').textContent = 'Tu cuenta de familia';
+    document.querySelector('.hero p').textContent = 'Creá tu cuenta gratis para pedir tu pase y ver el contacto de los perfiles que elegiste.';
+  }
 
   function ponerModo(m) {
     modo = m;
@@ -112,7 +117,7 @@
     $('btn-acceso').disabled = true; bw.msg(m, 'Un momento…');
     try {
       if (modo === 'crear') {
-        var r = await db.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: destino, data: { tipo: 'trabajadora' } } });
+        var r = await db.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: destino, data: { tipo: esFamilia ? 'familia' : 'trabajadora' } } });
         if (r.error) throw r.error;
         if (r.data.session) { location.href = destino; return; }
         if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) {

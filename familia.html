@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Mi cuenta de familia — BeeWork Hogar</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plataforma.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="BeeWork Hogar, inicio">
+      <svg viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="45,8 65,8 75,26 65,44 45,44 35,26" fill="#C1642F"/>
+        <polygon points="10,30 30,30 40,48 30,66 10,66 0,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="80,30 100,30 110,48 100,66 80,66 70,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="45,52 65,52 75,70 65,88 45,88 35,70" fill="#5C4A3A"/>
+      </svg>
+      <span class="brand-word"><span class="brand-be">BEEWORK</span><span class="brand-ho">HOGAR</span></span>
+    </a>
+    <nav class="topnav"><a href="buscar.html">Buscar</a><span id="quien"></span><button type="button" class="btn sec sm" id="salir">Salir</button></nav>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="wrap">
+    <h1 id="titulo">Tu cuenta</h1>
+    <p>Desde acá manejás tu pase y ves el contacto de las personas que elegiste.</p>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <p class="card" id="cargando">Cargando tu cuenta…</p>
+    <div class="grid hidden" id="app">
+      <aside class="col-side">
+        <div class="card">
+          <div class="card-head" style="margin-bottom:8px"><h2>Mi pase</h2><span class="pill" id="pase-pill">Sin pase</span></div>
+          <p class="aviso" id="pase-texto"></p>
+          <div class="bar hidden" id="pase-barra-box" role="img" aria-label=""><div id="pase-barra"></div></div>
+          <div class="row-actions">
+            <button type="button" class="btn full hidden" id="pedir">Pedir mi pase</button>
+            <a class="btn full hidden" id="pagar-wa" target="_blank" rel="noopener">Coordinar el pago por WhatsApp</a>
+            <a class="btn sec full" href="buscar.html">Ir al buscador</a>
+          </div>
+          <p class="msg" id="msg-pase" role="status" aria-live="polite" style="margin-top:8px"></p>
+        </div>
+      </aside>
+
+      <div class="col-main">
+        <section class="card">
+          <div class="card-head"><div><h2>Mis datos</h2><p class="sub">Los usamos para coordinar con vos. No se muestran a nadie más.</p></div></div>
+          <div class="form-grid">
+            <label class="f">Nombre<input type="text" id="nombre" autocomplete="given-name"></label>
+            <label class="f">Apellido<input type="text" id="apellido" autocomplete="family-name"></label>
+            <label class="f">Celular <small>Con característica.</small><input type="tel" id="telefono" inputmode="numeric" autocomplete="tel-national" placeholder="387 5123456"></label>
+            <label class="f">Localidad<input type="text" id="localidad" placeholder="Salta Capital"></label>
+            <label class="f">Barrio<input type="text" id="barrio"></label>
+          </div>
+          <div class="row-actions"><button type="button" class="btn" id="guardar">Guardar</button><p class="msg" id="msg-datos" role="status" aria-live="polite"></p></div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><div><h2>Mis contactos</h2><p class="sub">Las personas cuyo contacto habilitaste con tu pase.</p></div></div>
+          <div id="contactos"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Un servicio de BeeWork SRL · <a href="aviso-legal.html">Aviso legal</a> · ¿Dudas? <a href="https://wa.me/543875488458">387 5488458</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="plataforma.js"></script>
+<script>
+(function () {
+  var $ = bw.$, db = bw.db, uid = null, P = {};
+  var CAMPOS = ['nombre', 'apellido', 'telefono', 'localidad', 'barrio'];
+  function el(tag, attrs, texto) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+  function pedidoGuardado() { try { return JSON.parse(localStorage.getItem('bw_pedido') || '{}'); } catch (e) { return {}; } }
+  function fecha(iso) { return new Date(iso).toLocaleDateString('es-AR'); }
+
+  async function iniciar() {
+    var s = await db.auth.getSession();
+    if (!s.data.session) { location.replace(bw.base + 'cuenta.html?tipo=familia&ingresar'); return; }
+    uid = s.data.session.user.id;
+    $('quien').textContent = s.data.session.user.email;
+    try {
+      var p = await db.from('perfiles').select('*').eq('id', uid).maybeSingle();
+      if (p.error) throw p.error;
+      if (!p.data) {
+        var cod = null; try { cod = localStorage.getItem('bw_ref'); } catch (e) {}
+        p = await db.from('perfiles').insert({ id: uid, tipo: 'familia', codigo_embajadora: cod }).select().single();
+        if (p.error) throw p.error;
+      }
+      P = p.data;
+      if (P.tipo !== 'familia') { location.replace(bw.base + 'mi-perfil.html'); return; }
+      CAMPOS.forEach(function (c) { $(c).value = P[c] || ''; });
+      if (P.nombre) $('titulo').textContent = 'Tu cuenta, ' + P.nombre;
+      await pintarPase(); await pintarContactos();
+      $('cargando').classList.add('hidden'); $('app').classList.remove('hidden');
+    } catch (e) { $('cargando').textContent = 'No pudimos cargar tu cuenta. ' + bw.errorTexto(e); }
+  }
+
+  async function pintarPase() {
+    var r = await db.rpc('mi_pase'), x = (r.data || [])[0], pill = $('pase-pill'), txt = $('pase-texto');
+    var estado = x ? x.estado : 'ninguno';
+    $('pedir').classList.toggle('hidden', !(estado === 'ninguno' || estado === 'vencido'));
+    $('pagar-wa').classList.toggle('hidden', estado !== 'pendiente');
+    $('pase-barra-box').classList.toggle('hidden', estado !== 'activo');
+    txt.className = 'aviso' + (estado === 'activo' ? ' ok' : '');
+    if (estado === 'activo') {
+      pill.textContent = 'Activo'; pill.className = 'pill ok';
+      txt.textContent = 'Tu pase vence el ' + fecha(x.vence) + '. Usaste ' + x.usados + ' de ' + x.max_contactos + ' contactos.';
+      $('pase-barra').style.width = Math.round(x.usados / x.max_contactos * 100) + '%';
+      $('pase-barra-box').setAttribute('aria-label', x.usados + ' de ' + x.max_contactos + ' contactos usados');
+    } else if (estado === 'pendiente') {
+      pill.textContent = 'Esperando el pago'; pill.className = 'pill aviso';
+      txt.textContent = 'Recibimos tu pedido. Te escribimos por WhatsApp con los datos para pagar; apenas se acredita, tu pase queda activo.';
+      $('pagar-wa').href = 'https://wa.me/543875488458?text=' + encodeURIComponent('Hola, pedí mi pase en BeeWork Hogar' + (P.nombre ? ' (' + P.nombre + ' ' + (P.apellido || '') + ')' : '') + ' y quiero coordinar el pago.');
+    } else if (estado === 'vencido') {
+      pill.textContent = 'Vencido'; pill.className = 'pill aviso';
+      txt.textContent = 'Tu pase venció el ' + fecha(x.vence) + '. Podés pedir uno nuevo cuando quieras.';
+    } else {
+      pill.textContent = 'Sin pase'; pill.className = 'pill';
+      txt.textContent = 'Con el pase habilitás el contacto de hasta 5 perfiles durante 30 días. Buscar es gratis.';
+    }
+  }
+  async function pintarContactos() {
+    var r = await db.rpc('mis_contactos'), c = $('contactos');
+    c.textContent = '';
+    if (!(r.data || []).length) { c.appendChild(el('p', { 'class': 'hint' }, 'Todavía no habilitaste ningún contacto. Elegí un perfil en el buscador.')); return; }
+    r.data.forEach(function (x) {
+      var fila = el('div', { 'class': 'doc' });
+      var info = el('div', { 'class': 'doc-info' });
+      info.appendChild(el('strong', {}, ((x.nombre || '') + ' ' + (x.apellido || '')).trim()));
+      info.appendChild(el('span', { 'class': 'hint' }, 'Habilitado el ' + fecha(x.creado)));
+      fila.appendChild(info);
+      var acc = el('div', { 'class': 'doc-actions' });
+      var n = String(x.telefono || '').replace(/\D/g, '');
+      acc.appendChild(el('a', { 'class': 'btn sec sm', href: 'tel:+54' + n }, x.telefono || 'Sin celular'));
+      if (n) acc.appendChild(el('a', { 'class': 'btn sm', target: '_blank', rel: 'noopener', href: 'https://wa.me/54' + n + '?text=' + encodeURIComponent('Hola ' + (x.nombre || '') + ', te escribo porque vi tu perfil en BeeWork Hogar.') }, 'WhatsApp'));
+      fila.appendChild(acc); c.appendChild(fila);
+    });
+  }
+
+  $('guardar').addEventListener('click', async function () {
+    var m = $('msg-datos'), d = {};
+    CAMPOS.forEach(function (c) { var v = $(c).value.trim(); d[c] = v === '' ? null : v; });
+    if (d.telefono) d.telefono = d.telefono.replace(/[^\d+]/g, '');
+    if (d.telefono && d.telefono.replace(/\D/g, '').length < 10) return bw.msg(m, 'Revisá el celular: tiene que incluir la característica.', 'err');
+    d.actualizado = new Date().toISOString();
+    bw.msg(m, 'Guardando…');
+    var r = await db.from('perfiles').update(d).eq('id', uid).select().single();
+    if (r.error) return bw.msg(m, bw.errorTexto(r.error), 'err');
+    P = r.data; bw.msg(m, 'Guardado.', 'ok');
+    if (P.nombre) $('titulo').textContent = 'Tu cuenta, ' + P.nombre;
+  });
+  $('pedir').addEventListener('click', async function () {
+    var m = $('msg-pase');
+    if (!P.nombre || !P.telefono) return bw.msg(m, 'Primero completá tu nombre y tu celular en "Mis datos" y tocá Guardar.', 'err');
+    this.disabled = true; bw.msg(m, 'Enviando…');
+    var r = await db.rpc('pedir_pase', { p_pedido: pedidoGuardado() });
+    this.disabled = false;
+    if (r.error) return bw.msg(m, bw.errorTexto(r.error), 'err');
+    bw.msg(m, '');
+    await pintarPase();
+  });
+  $('salir').addEventListener('click', async function () { await db.auth.signOut(); location.href = bw.base + 'buscar.html'; });
+  iniciar();
+})();
+</script>
+</body>
+</html>
