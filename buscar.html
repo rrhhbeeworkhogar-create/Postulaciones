@@ -29,6 +29,14 @@
   .vision b{display:block;font-size:11px;letter-spacing:.08em;color:var(--cafe);margin-bottom:4px;}
   .vision p{font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
   .pcard .btn{margin-top:auto;}
+  .ruta{display:flex;align-items:flex-start;gap:0;margin:2px 0;}
+  .ruta .p{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;font-size:11px;font-weight:600;color:var(--text-dim);text-align:center;line-height:1.2;}
+  .ruta .p::before{content:'';position:absolute;top:11px;left:-50%;width:100%;height:2px;background:#D9C7AD;}
+  .ruta .p:first-child::before{display:none;}
+  .ruta .p.on::before{background:var(--cafe);}
+  .ruta .n{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid #D9C7AD;color:var(--text-dim);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;}
+  .ruta .p.on .n{background:var(--cafe);border-color:var(--cafe);color:#fff;}
+  .ruta .p.on{color:var(--cafe);}
   .vacio{background:var(--card);border-radius:18px;padding:32px 24px;text-align:center;}
   .vacio h3{font-size:20px;color:var(--cafe);margin-bottom:6px;}
   .vacio .btn{margin-top:16px;}
@@ -69,7 +77,7 @@
 <section class="hero b">
   <div class="wrap">
     <h1>Encontrá a la persona indicada para tu casa</h1>
-    <p>Cada perfil que ves pasó por la validación de BeeWork Hogar: documentación, test psicotécnico, entrevista y referencias. Buscar es gratis.</p>
+    <p>Todos los perfiles tienen su documentación revisada por BeeWork Hogar, y cada uno muestra hasta dónde llegó su verificación: test, entrevista y referencias. Buscar es gratis.</p>
   </div>
 </section>
 
@@ -104,7 +112,7 @@
     </div>
 
     <div class="pasos3" id="como">
-      <div class="paso"><span aria-hidden="true">1</span><h3>Buscá gratis</h3><p>Mirá los sellos, las referencias validadas y la Visión BeeWork de cada persona.</p></div>
+      <div class="paso"><span aria-hidden="true">1</span><h3>Buscá gratis</h3><p>Mirá el nivel de verificación, las referencias validadas y la Visión BeeWork de cada persona.</p></div>
       <div class="paso"><span aria-hidden="true">2</span><h3>Contanos qué necesitás</h3><p>Modalidad, días y horarios. Con eso ves tu cotización y la garantía que te corresponde.</p></div>
       <div class="paso"><span aria-hidden="true">3</span><h3>Activá tu pase</h3><p>Se habilita el contacto y arreglás directo la entrevista. El sueldo lo acordás con la persona.</p></div>
     </div>
@@ -115,6 +123,8 @@
   <div class="dlg-top"><span class="avatar" id="d-avatar" aria-hidden="true"></span><div><h2 id="d-nombre"></h2><p id="d-sub"></p></div></div>
   <div class="dlg-body">
     <div class="sellos-fila" id="d-sellos"></div>
+    <div id="d-ruta"></div>
+    <p class="hint" style="margin:0">Cada perfil muestra hasta dónde llegó su verificación. Vos elegís con qué nivel te sentís cómoda o cómodo.</p>
     <div><h3>Sobre mí</h3><p id="d-sobre"></p></div>
     <div class="vision" id="d-vision-box"><b>VISIÓN BEEWORK</b><p id="d-vision" style="display:block;-webkit-line-clamp:unset"></p></div>
     <div id="d-refs-box"><h3>Lo que dicen quienes ya contrataron a esta persona</h3><div id="d-refs"></div></div>
@@ -174,13 +184,28 @@
   function zona(p) { return [p.localidad, p.barrio].filter(Boolean).join(' · ') || 'Salta'; }
   function sellos(p, cont) {
     cont.textContent = '';
-    cont.appendChild(el('span', { 'class': 'pill ok' }, 'Perfil validado por BeeWork'));
+    cont.appendChild(el('span', { 'class': 'pill ok' }, nivel(p) === 4 ? 'Perfil completo' : 'Nivel ' + nivel(p) + ' de 4'));
     if (p.sello_antecedentes) cont.appendChild(el('span', { 'class': 'pill' }, 'Antecedentes revisados'));
-    if (p.sello_test) cont.appendChild(el('span', { 'class': 'pill' }, 'Test psicotécnico'));
-    if (p.sello_entrevista) cont.appendChild(el('span', { 'class': 'pill' }, 'Entrevista'));
     if (p.referencias_validadas > 0) cont.appendChild(el('span', { 'class': 'pill ok' }, p.referencias_validadas === 1 ? '1 referencia validada' : p.referencias_validadas + ' referencias validadas'));
     else if (p.sello_referencias) cont.appendChild(el('span', { 'class': 'pill' }, 'Referencias verificadas'));
     if (p.recomendada) cont.appendChild(el('span', { 'class': 'pill aviso' }, 'Recomendada por una embajadora'));
+  }
+  var PASOS = [
+    ['Documentación', function (p) { return true; }],
+    ['Test', function (p) { return !!p.sello_test; }],
+    ['Entrevista', function (p) { return !!p.sello_entrevista; }],
+    ['Referencias', function (p) { return p.referencias_validadas > 0 || !!p.sello_referencias; }]
+  ];
+  function nivel(p) { return PASOS.filter(function (s) { return s[1](p); }).length; }
+  function ruta(p) {
+    var r = el('div', { 'class': 'ruta', role: 'img', 'aria-label': 'Nivel ' + nivel(p) + ' de 4: ' + PASOS.map(function (s) { return s[0] + (s[1](p) ? ' hecho' : ' pendiente'); }).join(', ') });
+    PASOS.forEach(function (s, i) {
+      var d = el('div', { 'class': 'p' + (s[1](p) ? ' on' : '') });
+      d.appendChild(el('span', { 'class': 'n' }, String(i + 1)));
+      d.appendChild(el('span', {}, s[0]));
+      r.appendChild(d);
+    });
+    return r;
   }
   function filtrar() {
     var rol = $('f-rol').value, mod = $('f-mod').value, fra = $('f-fra').value;
@@ -196,7 +221,7 @@
   function pintar() {
     var res = filtrar(), c = $('cards');
     c.textContent = '';
-    $('cuenta').textContent = res.length === 1 ? '1 perfil validado' : res.length + ' perfiles validados';
+    $('cuenta').textContent = res.length === 1 ? '1 perfil publicado' : res.length + ' perfiles publicados';
     $('vacio').classList.toggle('hidden', res.length > 0);
     var pedido = [ROL[$('f-rol').value], MOD[$('f-mod').value], $('f-zona').value.trim()].filter(Boolean).join(', ');
     $('vacio-wa').href = WA + encodeURIComponent('Hola, busco personal para mi casa' + (pedido ? ' (' + pedido + ')' : '') + '. ¿Me ayudan?');
@@ -210,6 +235,7 @@
       top.appendChild(td); card.appendChild(top);
       var body = el('div', { 'class': 'pcard-body' });
       var sf = el('div', { 'class': 'sellos-fila' }); sellos(p, sf); body.appendChild(sf);
+      body.appendChild(ruta(p));
       var linea = lista(p.roles, ROL) + ' · ' + lista(p.modalidades, MOD).toLowerCase();
       if (p.anios_experiencia != null) linea += ' · ' + p.anios_experiencia + (p.anios_experiencia === 1 ? ' año' : ' años') + ' de experiencia';
       body.appendChild(el('p', { style: 'font-size:14px' }, linea));
@@ -228,6 +254,7 @@
     $('d-nombre').textContent = nombre(p);
     $('d-sub').textContent = zona(p) + (p.anios_experiencia != null ? ' · ' + p.anios_experiencia + (p.anios_experiencia === 1 ? ' año' : ' años') + ' de experiencia' : '');
     sellos(p, $('d-sellos'));
+    $('d-ruta').textContent = ''; $('d-ruta').appendChild(ruta(p));
     $('d-sobre').textContent = p.sobre_mi || '';
     $('d-vision-box').classList.toggle('hidden', !p.vision_beework);
     $('d-vision').textContent = p.vision_beework || '';
@@ -279,7 +306,7 @@
 
   bw.db.rpc('buscar_perfiles').then(function (r) {
     if (r.error) { $('cuenta').textContent = 'No pudimos cargar los perfiles. Probá de nuevo en un momento.'; return; }
-    TODOS = r.data || [];
+    TODOS = (r.data || []).slice().sort(function (a, b) { return (nivel(b) - nivel(a)) || ((b.referencias_validadas || 0) - (a.referencias_validadas || 0)); });
     if (!TODOS.length) {
       $('vacio-t').textContent = 'Estamos validando los primeros perfiles';
       $('vacio-p').textContent = 'Contanos qué necesitás y te presentamos a la persona indicada de nuestra base.';

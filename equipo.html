@@ -223,7 +223,7 @@
       b3.appendChild(lab);
     });
 
-    var b4 = bloque(c, 'Sellos');
+    var b4 = bloque(c, 'Sellos (CUIL y antecedentes son el mínimo para publicar; el resto sube el nivel del perfil)');
     var gs = el('div', { 'class': 'sellos' });
     SELLOS.forEach(function (s) {
       var l = el('label', { 'class': 'check' });
@@ -271,8 +271,6 @@
     if (estado === 'publicado') {
       if (!t.acepta_publicar) return bw.msg(m, 'No se puede publicar: falta su autorización para aparecer en el buscador.', 'err');
       if (!cambios.sello_cuil || !cambios.sello_antecedentes) return bw.msg(m, 'Para publicar tienen que estar revisados el CUIL y los antecedentes.', 'err');
-      if (!cambios.sello_test) return bw.msg(m, 'Para publicar tiene que estar hecho el test psicotécnico.', 'err');
-      if (!cambios.vision_beework) return bw.msg(m, 'Para publicar falta escribir la Visión BeeWork.', 'err');
     }
     if (estado === 'correccion' && !cambios.nota_para_trabajadora) return bw.msg(m, 'Escribí en la nota qué tiene que corregir.', 'err');
     if (estado) {
