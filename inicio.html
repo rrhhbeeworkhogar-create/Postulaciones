@@ -293,6 +293,9 @@
   .buscador-home select:focus,.buscador-home input:focus{outline:2px solid var(--terracota);outline-offset:1px;}
   .buscador-home button{font-family:inherit;font-size:15.5px;font-weight:700;color:#FFFDF8;background:var(--terracota);border:0;border-radius:11px;padding:0 24px;min-height:48px;cursor:pointer;}
   .buscador-home button:hover{background:var(--terracota-d);}
+  .hero-sumate{font-size:14px;font-style:italic;margin-bottom:20px;}
+  .hero-sumate a{color:var(--cafe);text-decoration:underline;text-underline-offset:3px;}
+  .hero-sumate a:hover{color:var(--terracota-d);}
   .hero-nota{font-size:13.5px;color:var(--text-dim);margin-bottom:22px;}
   .hero-nota a{color:var(--terracota-d);font-weight:700;text-decoration:underline;}
   @media (max-width:560px){.buscador-home{grid-template-columns:1fr;}}
@@ -412,7 +415,7 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
     <nav class="nav" aria-label="Principal">
       <a class="lnk opc" href="buscar.html">Buscar perfiles</a>
       <a class="lnk opc" href="busqueda-fija.html">Búsqueda fija</a>
-      <a class="lnk opc" href="cuenta.html">Quiero trabajar</a>
+      <a class="lnk opc" href="trabajar.html">Quiero trabajar</a>
       <a class="lnk opc" href="beneficios.html">Embajadoras</a>
       <a class="lnk" href="cuenta.html?tipo=familia&ingresar">Ingresar</a>
       <a class="topbar-cta" href="cuenta.html?tipo=familia">Crear cuenta gratis</a>
@@ -425,24 +428,15 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
   <div class="hero-grid">
     <div class="hero-copy rise rise-1">
       <div class="eyebrow-hero">Salta y alrededores</div>
-      <h1 class="tagline">Encontrá a la persona indicada <em>para tu casa</em>.</h1>
+      <h1 class="tagline">Sabé quién entra a tu casa <em>antes de abrir la puerta</em>.</h1>
       <p class="hero-sub" style="max-width:480px;margin-bottom:22px;">Personal de casas particulares, cuidado de niños y acompañantes de adultos mayores. Mirás los perfiles, ves qué verificamos de cada uno y elegís vos.</p>
-      <form class="buscador-home" action="buscar.html" method="get">
-        <div>
-          <label for="h-rol">¿Qué necesitás?</label>
-          <select id="h-rol" name="rol">
-            <option value="">Todo</option>
-            <option value="casas">Personal de casas particulares</option>
-            <option value="ninera">Cuidado de niños</option>
-            <option value="mayores">Acompañante de adultos mayores</option>
-          </select>
-        </div>
-        <div>
-          <label for="h-zona">Zona</label>
-          <input id="h-zona" name="zona" type="text" maxlength="40" placeholder="Ej.: San Lorenzo">
-        </div>
-        <button type="submit">Buscar</button>
-      </form>
+      <div class="hero-ctas" style="margin-bottom:14px;">
+        <a href="buscar.html" class="btn-primary">
+          Buscar personal de confianza cerca mío
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+      <p class="hero-sumate"><a href="trabajar.html">¿Buscás trabajo en casas de familia? Sumate acá</a></p>
       <p class="hero-nota">Buscar y registrarte es gratis. ¿Preferís que busquemos por vos? <a href="busqueda-fija.html">Conocé la búsqueda fija</a></p>
       <div class="trust-row">
         <div class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 13l4 4L19 7"/></svg> Documentación revisada</div>
@@ -457,6 +451,16 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
         <p>Cada perfil muestra hasta dónde llegó su verificación: documentación, test, entrevista y referencias.</p>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- ===== FRANJA ===== -->
+<div class="confianza-strip">
+  <div class="wrap">
+    <div class="confianza-item"><div class="cn">Equipo de Salta</div><div class="cl">Hablás con personas, no con un robot</div></div>
+    <div class="confianza-item"><div class="cn">Antecedentes</div><div class="cl">Revisados en todos los perfiles</div></div>
+    <div class="confianza-item"><div class="cn">Gratis</div><div class="cl">Registrarte y buscar</div></div>
+    <div class="confianza-item"><div class="cn">Con garantía</div><div class="cl">En el pase y en la búsqueda fija</div></div>
   </div>
 </div>
 
@@ -491,7 +495,7 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
     <p class="zona-p">Mirás todo antes de pagar algo.</p>
     <div class="pasos4">
       <div class="mini-step"><div class="msn">1</div><h3>Buscá gratis</h3><p>Filtrá por tipo de ayuda, modalidad, horario y zona.</p></div>
-      <div class="mini-step"><div class="msn">2</div><h3>Mirá cada perfil</h3><p>Experiencia, disponibilidad, referencias y nivel de verificación.</p></div>
+      <div class="mini-step"><div class="msn">2</div><h3>Mirá cada perfil</h3><p>Experiencia, disponibilidad, referencias y verificaciones hechas.</p></div>
       <div class="mini-step"><div class="msn">3</div><h3>Armá tu pedido</h3><p>Elegí días y horarios, y mirá tu cotización al instante.</p></div>
       <div class="mini-step"><div class="msn">4</div><h3>Contactá y elegí</h3><p>Hablás directo con la persona. La contratación la hacés vos.</p></div>
     </div>
@@ -517,7 +521,7 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
         <div class="ficha" aria-label="Ejemplo de perfil">
           <div class="ficha-top"><div class="ficha-av">R</div><div><b>Rosa M.</b><small>Cerrillos</small></div></div>
           <div class="ficha-body">
-            <span class="pill osc">Nivel 3 de 4</span><span class="pill">Antecedentes revisados</span><span class="pill osc">1 referencia validada</span>
+            <span class="pill osc">3 de 4 verificaciones</span><span class="pill">Antecedentes revisados</span><span class="pill osc">1 referencia validada</span>
             <div class="ruta">
               <div class="pt"><em>1</em>Documentación</div>
               <div class="pt"><em>2</em>Test</div>
@@ -548,6 +552,7 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
           <li>Buscás y comparás perfiles gratis</li>
           <li>Con un pase contactás hasta 5 perfiles</li>
           <li>Sirve para ayuda fija, por hora o por única vez</li>
+          <li>Si en 7 días no hablaste con nadie, te extendemos el pase</li>
         </ul>
         <a class="btn-x" href="buscar.html">Buscar perfiles</a>
       </div>
@@ -574,13 +579,26 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
     <div class="trabajo">
       <div class="feature">
         <h3>¿Buscás trabajo en casas de familia?</h3>
-        <p>Registrate gratis, armá tu perfil y sumá referencias de las familias con las que trabajaste. Cuanto más completo, más te eligen.</p>
-        <a href="cuenta.html">Crear mi perfil gratis →</a>
+        <p>Gratis siempre: nunca te cobramos. Armá tu perfil y sumá referencias de las familias con las que trabajaste. Cuanto más completo, más te eligen.</p>
+        <a href="trabajar.html">Ver cómo funciona →</a>
       </div>
       <div class="feature">
         <h3>Programa de embajadoras</h3>
         <p>Recomendá a familias que buscan ayuda o a personas que trabajan bien. Cuando tu recomendación se concreta, ganás vos.</p>
         <a href="beneficios.html">Quiero ser embajadora →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QUIÉNES SOMOS ===== -->
+<div class="zona" style="padding-top:0;">
+  <div class="wrap">
+    <div class="garantia-card" style="max-width:960px;">
+      <div class="garantia-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+      <div>
+        <h2>Quiénes somos</h2>
+        <p>Un equipo de Salta que se dedica a la selección de personal. Revisamos la documentación de cada persona, la evaluamos y hablamos con las familias que la conocen, para que elijas con información real. BeeWork Hogar es un servicio de BeeWork SRL. Si tenés una duda, nos escribís y te contesta una persona.</p>
       </div>
     </div>
   </div>
@@ -594,6 +612,7 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
     <div class="faq">
       <details><summary>¿Registrarme y buscar tiene costo?</summary><p>No. Crear tu cuenta y mirar los perfiles es gratis, tanto para familias como para quienes buscan trabajo.</p></details>
       <details><summary>¿Cuándo veo cuánto sale?</summary><p>Cuando armás tu pedido en un perfil (modalidad, días y horario) te mostramos tu cotización al instante, antes de pagar nada.</p></details>
+      <details><summary>¿Y si pago el pase y nadie me responde?</summary><p>Si en 7 días no pudiste hablar con ninguna de las personas que contactaste, nos avisás y te extendemos el pase 30 días más, sin cargo.</p></details>
       <details><summary>¿Quién contrata a la persona?</summary><p>La familia. BeeWork Hogar te acerca perfiles verificados y vos acordás las condiciones y registrás la relación laboral según la Ley 26.844 de Casas Particulares.</p></details>
       <details><summary>¿Todos los perfiles están igual de verificados?</summary><p>No, y por eso lo mostramos. Todos tienen documentación y antecedentes revisados; el test, la entrevista y las referencias suben el nivel y aparecen en cada perfil.</p></details>
       <details><summary>¿Qué es la búsqueda fija?</summary><p>Es un servicio aparte: nosotros hacemos toda la búsqueda y la selección de una persona fija para tu casa, con 30 días de garantía.</p></details>
@@ -610,7 +629,7 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
       <div class="cta-final-buttons">
         <a href="buscar.html" class="btn-white">Buscar perfiles</a>
         <a href="busqueda-fija.html" class="btn-outline-white">Búsqueda fija</a>
-        <a href="cuenta.html" class="btn-outline-white">Quiero trabajar</a>
+        <a href="trabajar.html" class="btn-outline-white">Quiero trabajar</a>
       </div>
     </div>
   </div>
@@ -631,5 +650,6 @@ src="https://www.facebook.com/tr?id=1412505504222087&ev=PageView&noscript=1"
 // Enlace de embajadora: ?ref=CODIGO queda guardado para el registro
 (function(){try{var r=new URLSearchParams(location.search).get('ref');if(r){localStorage.setItem('bw_ref',r);sessionStorage.setItem('bw_ref',r);}}catch(e){}})();
 </script>
+<a href="https://wa.me/543875488458?text=Hola%2C%20tengo%20una%20consulta%20sobre%20BeeWork%20Hogar." target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp" style="position:fixed;right:16px;bottom:16px;z-index:50;width:56px;height:56px;border-radius:50%;background:#5C4A3A;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(62,50,38,.35)"><svg width="28" height="28" viewBox="0 0 24 24" fill="#FFFDF8" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.6-1.2.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.700.7 2.3.7 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.200-.1-.1-.2-.2-.5-.3z"/></svg></a>
 </body>
 </html>

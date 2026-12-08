@@ -137,6 +137,17 @@
         });
         acc.appendChild(b);
       }
+      if (vigente) {
+        var g = el('button', { type: 'button', 'class': 'btn sec sm' }, 'Garantía: extender 30 días');
+        g.addEventListener('click', async function () {
+          g.disabled = true;
+          var nv = new Date(new Date(x.vence).getTime() + 30 * 24 * 3600 * 1000);
+          var q = await db.from('pases').update({ vence: nv.toISOString() }).eq('id', x.id).eq('estado', 'activo');
+          if (q.error) { g.disabled = false; return bw.msg($('msg-pases'), bw.errorTexto(q.error), 'err'); }
+          await pintarPases();
+        });
+        acc.appendChild(g);
+      }
       fila.appendChild(acc); c.appendChild(fila);
     });
   }
