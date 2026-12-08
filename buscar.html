@@ -342,6 +342,7 @@
     $('nav-cuenta').textContent = 'Mi cuenta'; $('nav-cuenta').href = 'familia.html';
     bw.db.rpc('mi_pase').then(function (mp) { pase = (mp.data || [])[0] || null; });
   });
+  (function () { var q = new URLSearchParams(location.search), r = q.get('rol'), z = q.get('zona'); if (r && ROL[r]) $('f-rol').value = r; if (z) $('f-zona').value = z.slice(0, 40); })();
   var DEMO = /[?&]demo/.test(location.search);
   var EJEMPLOS = [
     { id: 'demo-1', nombre: 'Marta', inicial: 'R', localidad: 'Salta Capital', barrio: 'Tres Cerritos', roles: ['casas'], modalidades: ['fija', 'hora'], dias: ['lun', 'mar', 'mie', 'jue', 'vie'], franjas: ['manana', 'tarde'], sobre_mi: 'Trabajo en casas de familia desde hace ocho años. Me ocupo de la limpieza general, el lavado, el planchado y la cocina de todos los días.', anios_experiencia: 8, sello_antecedentes: true, sello_test: true, sello_entrevista: true, vision_beework: 'Ordenada y constante. Trabajó seis años en la misma casa. Ideal para una familia con rutinas definidas que busca a alguien estable.', recomendada: true, referencias_validadas: 3, referencias: [{ nombre: 'Laura', barrio: 'Tres Cerritos', tiempo: 'Más de 3 años', comentario: 'Muy prolija y de total confianza. La volvería a contratar sin dudar.' }, { nombre: 'Cecilia', barrio: 'San Lorenzo', tiempo: 'Entre 1 y 3 años', comentario: 'Responsable y muy cuidadosa con las cosas de la casa.' }] },
