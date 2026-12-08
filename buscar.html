@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Buscar personal de confianza — BeeWork Hogar</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plataforma.css">
+<style>
+  .hero.b{padding:40px 0 78px;}
+  .hero.b h1{font-size:clamp(28px,4.4vw,42px);font-weight:800;}
+  .filtros-card{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;}
+  .promo{background:var(--terracota);color:#fff;border-radius:18px;padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:22px;}
+  .promo p{font-size:20px;font-weight:700;line-height:1.25;}
+  .promo a{background:#fff;color:var(--cafe);font-weight:700;font-size:15px;border-radius:10px;padding:12px 18px;text-decoration:none;}
+  .res-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;margin:26px 0 14px;}
+  .res-head h2{font-size:20px;font-weight:700;color:var(--cafe);}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px;}
+  .pcard{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 24px rgba(92,74,58,0.10);}
+  .pcard-top{background:var(--arena-osc);padding:20px;display:flex;align-items:center;gap:14px;}
+  .avatar{width:64px;height:64px;border-radius:50%;background:var(--cafe);color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;}
+  .pcard-top h3{font-size:20px;font-weight:700;color:var(--cafe);line-height:1.2;}
+  .pcard-top p{font-size:14px;color:var(--text);}
+  .pcard-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px;flex:1;}
+  .sellos-fila{display:flex;flex-wrap:wrap;gap:6px;}
+  .vision{background:var(--arena);border-radius:12px;padding:12px;}
+  .vision b{display:block;font-size:11px;letter-spacing:.08em;color:var(--cafe);margin-bottom:4px;}
+  .vision p{font-size:14px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .pcard .btn{margin-top:auto;}
+  .vacio{background:var(--card);border-radius:18px;padding:32px 24px;text-align:center;}
+  .vacio h3{font-size:20px;color:var(--cafe);margin-bottom:6px;}
+  .vacio .btn{margin-top:16px;}
+  .pasos3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:34px;}
+  .paso{background:var(--arena-osc);border-radius:18px;padding:22px;}
+  .paso span{width:44px;height:44px;border-radius:50%;background:var(--terracota);color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px;}
+  .paso h3{font-size:17px;color:var(--cafe);} .paso p{font-size:14px;margin-top:4px;}
+  dialog{border:0;border-radius:20px;padding:0;max-width:680px;width:calc(100% - 24px);color:var(--text);background:var(--card);}
+  dialog::backdrop{background:rgba(62,50,38,0.55);}
+  .dlg-top{background:var(--cafe);color:#fff;padding:22px 24px;display:flex;gap:14px;align-items:center;}
+  .dlg-top .avatar{background:var(--arena);color:var(--cafe);}
+  .dlg-top h2{font-size:24px;font-weight:700;line-height:1.2;}
+  .dlg-top p{font-size:14px;color:var(--arena);}
+  .dlg-body{padding:22px 24px 24px;display:flex;flex-direction:column;gap:16px;}
+  .dlg-body h3{font-size:15px;font-weight:700;color:var(--cafe);margin-bottom:4px;}
+  .dlg-body p{font-size:15px;white-space:pre-line;}
+  .precio{background:var(--arena);border-radius:14px;padding:16px;}
+  .precio strong{display:block;font-size:30px;font-weight:800;color:var(--terracota);line-height:1.1;}
+  .dlg-actions{display:flex;flex-wrap:wrap;gap:10px;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="BeeWork Hogar, inicio">
+      <svg viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="45,8 65,8 75,26 65,44 45,44 35,26" fill="#C1642F"/>
+        <polygon points="10,30 30,30 40,48 30,66 10,66 0,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="80,30 100,30 110,48 100,66 80,66 70,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="45,52 65,52 75,70 65,88 45,88 35,70" fill="#5C4A3A"/>
+      </svg>
+      <span class="brand-word"><span class="brand-be">BEEWORK</span><span class="brand-ho">HOGAR</span></span>
+    </a>
+    <nav class="topnav"><a href="cuenta.html">Quiero trabajar</a><a href="familias.html">Cómo funciona</a></nav>
+  </div>
+</div>
+
+<section class="hero b">
+  <div class="wrap">
+    <h1>Encontrá a la persona indicada para tu casa</h1>
+    <p>Cada perfil que ves pasó por la validación de BeeWork Hogar: documentación, test psicotécnico, entrevista y referencias. Buscar es gratis.</p>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <form class="card filtros-card" id="filtros" onsubmit="return false">
+      <label class="f">¿Qué necesitás?
+        <select id="f-rol"><option value="">Todo</option><option value="casas">Personal de casas particulares</option><option value="ninera">Cuidado de niños</option><option value="mayores">Acompañante de adultos mayores</option></select>
+      </label>
+      <label class="f">Modalidad
+        <select id="f-mod"><option value="">Cualquiera</option><option value="fija">Fija</option><option value="hora">Por hora, todas las semanas</option><option value="unica">Por única vez</option></select>
+      </label>
+      <label class="f">Horario
+        <select id="f-fra"><option value="">Cualquiera</option><option value="manana">Mañana</option><option value="tarde">Tarde</option><option value="noche">Noche</option></select>
+      </label>
+      <label class="f">Zona
+        <input type="text" id="f-zona" placeholder="Ej.: San Lorenzo">
+      </label>
+    </form>
+
+    <div class="promo">
+      <p>Pago único por pedido: desde $15.000. El sueldo lo acordás directo con la persona.</p>
+      <a href="#precios">Ver precios y garantía</a>
+    </div>
+
+    <div class="res-head"><h2 id="cuenta" aria-live="polite">Buscando perfiles…</h2><p class="hint" style="margin:0">Podés pedir entrevista con hasta 3 perfiles por pedido.</p></div>
+    <div class="cards" id="cards"></div>
+    <div class="vacio hidden" id="vacio">
+      <h3 id="vacio-t">Todavía no hay perfiles publicados con ese filtro</h3>
+      <p id="vacio-p">Contanos qué necesitás y te avisamos apenas tengamos a la persona indicada.</p>
+      <a class="btn" id="vacio-wa" target="_blank" rel="noopener" href="https://wa.me/543875488458">Escribinos por WhatsApp</a>
+    </div>
+
+    <div class="pasos3" id="precios">
+      <div class="paso"><span aria-hidden="true">1</span><h3>Por única vez · $15.000</h3><p>Una limpieza a fondo, un evento, una noche. Si la persona no puede ir, te proponemos otra para la misma fecha.</p></div>
+      <div class="paso"><span aria-hidden="true">2</span><h3>Por hora semanal · $30.000</h3><p>La misma persona, los días que elijas. Hasta 3 cambios de perfil durante 2 meses sin pagar de nuevo.</p></div>
+      <div class="paso"><span aria-hidden="true">3</span><h3>Fija · $300.000</h3><p>$150.000 al arrancar y $150.000 a los 30 días, si la persona queda. Si no queda, buscamos otra sin costo.</p></div>
+    </div>
+  </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="d-nombre">
+  <div class="dlg-top"><span class="avatar" id="d-avatar" aria-hidden="true"></span><div><h2 id="d-nombre"></h2><p id="d-sub"></p></div></div>
+  <div class="dlg-body">
+    <div class="sellos-fila" id="d-sellos"></div>
+    <div><h3>Sobre mí</h3><p id="d-sobre"></p></div>
+    <div class="vision" id="d-vision-box"><b>VISIÓN BEEWORK</b><p id="d-vision" style="display:block;-webkit-line-clamp:unset"></p></div>
+    <div><h3>Trabajo y disponibilidad</h3><p id="d-trabajo"></p></div>
+    <div class="precio"><h3>Le pagás a BeeWork Hogar, una sola vez</h3><strong id="d-fee"></strong><p id="d-fee-nota" style="font-size:14px"></p></div>
+    <p class="hint" style="margin:0">Su teléfono se habilita al activar el pedido. El sueldo lo acordás y lo pagás directo a la persona.</p>
+    <div class="dlg-actions">
+      <a class="btn" id="d-wa" target="_blank" rel="noopener">Pedir entrevista</a>
+      <button type="button" class="btn sec" id="d-cerrar">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+<footer>Un servicio de BeeWork SRL · <a href="aviso-legal.html">Aviso legal</a> · <a href="https://wa.me/543875488458">387 5488458</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="plataforma.js"></script>
+<script>
+(function () {
+  var $ = bw.$, TODOS = [];
+  var ROL = { casas: 'Personal de casas particulares', ninera: 'Cuidado de niños', mayores: 'Acompañante de adultos mayores' };
+  var MOD = { fija: 'Fija', hora: 'Por hora semanal', unica: 'Por única vez' };
+  var DIA = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
+  var FRA = { manana: 'mañana', tarde: 'tarde', noche: 'noche' };
+  var FEE = {
+    fija: ['$150.000', 'Para activar. Otros $150.000 a los 30 días, si la persona queda.'],
+    hora: ['$30.000', 'Pago único. La misma persona todas las semanas.'],
+    unica: ['$15.000', 'Pago único para activar el pedido.']
+  };
+  var WA = 'https://wa.me/543875488458?text=';
+
+  function el(tag, attrs, texto) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+  function lista(arr, mapa) { return (arr || []).map(function (v) { return mapa[v] || v; }).join(', '); }
+  function nombre(p) { return (p.nombre || 'Perfil') + (p.inicial ? ' ' + p.inicial + '.' : ''); }
+  function zona(p) { return [p.localidad, p.barrio].filter(Boolean).join(' · ') || 'Salta'; }
+  function sellos(p, cont) {
+    cont.textContent = '';
+    cont.appendChild(el('span', { 'class': 'pill ok' }, 'Perfil validado por BeeWork'));
+    if (p.sello_antecedentes) cont.appendChild(el('span', { 'class': 'pill' }, 'Antecedentes revisados'));
+    if (p.sello_test) cont.appendChild(el('span', { 'class': 'pill' }, 'Test psicotécnico'));
+    if (p.sello_entrevista) cont.appendChild(el('span', { 'class': 'pill' }, 'Entrevista'));
+    if (p.sello_referencias) cont.appendChild(el('span', { 'class': 'pill' }, 'Referencias verificadas'));
+    if (p.recomendada) cont.appendChild(el('span', { 'class': 'pill aviso' }, 'Recomendada por una embajadora'));
+  }
+  function filtrar() {
+    var rol = $('f-rol').value, mod = $('f-mod').value, fra = $('f-fra').value;
+    var z = $('f-zona').value.trim().toLowerCase();
+    return TODOS.filter(function (p) {
+      if (rol && (p.roles || []).indexOf(rol) < 0) return false;
+      if (mod && (p.modalidades || []).indexOf(mod) < 0) return false;
+      if (fra && (p.franjas || []).indexOf(fra) < 0) return false;
+      if (z && zona(p).toLowerCase().indexOf(z) < 0) return false;
+      return true;
+    });
+  }
+  function pintar() {
+    var res = filtrar(), c = $('cards');
+    c.textContent = '';
+    $('cuenta').textContent = res.length === 1 ? '1 perfil validado' : res.length + ' perfiles validados';
+    $('vacio').classList.toggle('hidden', res.length > 0);
+    var pedido = [ROL[$('f-rol').value], MOD[$('f-mod').value], $('f-zona').value.trim()].filter(Boolean).join(', ');
+    $('vacio-wa').href = WA + encodeURIComponent('Hola, busco personal para mi casa' + (pedido ? ' (' + pedido + ')' : '') + '. ¿Me ayudan?');
+    res.forEach(function (p) {
+      var card = el('article', { 'class': 'pcard' });
+      var top = el('div', { 'class': 'pcard-top' });
+      top.appendChild(el('span', { 'class': 'avatar', 'aria-hidden': 'true' }, (p.nombre || '?').charAt(0).toUpperCase()));
+      var td = el('div');
+      td.appendChild(el('h3', {}, nombre(p)));
+      td.appendChild(el('p', {}, zona(p)));
+      top.appendChild(td); card.appendChild(top);
+      var body = el('div', { 'class': 'pcard-body' });
+      var sf = el('div', { 'class': 'sellos-fila' }); sellos(p, sf); body.appendChild(sf);
+      var linea = lista(p.roles, ROL) + ' · ' + lista(p.modalidades, MOD).toLowerCase();
+      if (p.anios_experiencia != null) linea += ' · ' + p.anios_experiencia + (p.anios_experiencia === 1 ? ' año' : ' años') + ' de experiencia';
+      body.appendChild(el('p', { style: 'font-size:14px' }, linea));
+      if (p.vision_beework) {
+        var v = el('div', { 'class': 'vision' }); v.appendChild(el('b', {}, 'VISIÓN BEEWORK')); v.appendChild(el('p', {}, p.vision_beework)); body.appendChild(v);
+      }
+      var b = el('button', { type: 'button', 'class': 'btn full' }, 'Ver perfil de ' + (p.nombre || '').split(' ')[0]);
+      b.addEventListener('click', function () { abrir(p); });
+      body.appendChild(b); card.appendChild(body); c.appendChild(card);
+    });
+  }
+  function abrir(p) {
+    var mod = $('f-mod').value;
+    if (!mod || (p.modalidades || []).indexOf(mod) < 0) mod = (p.modalidades || [])[0] || 'fija';
+    $('d-avatar').textContent = (p.nombre || '?').charAt(0).toUpperCase();
+    $('d-nombre').textContent = nombre(p);
+    $('d-sub').textContent = zona(p) + (p.anios_experiencia != null ? ' · ' + p.anios_experiencia + (p.anios_experiencia === 1 ? ' año' : ' años') + ' de experiencia' : '');
+    sellos(p, $('d-sellos'));
+    $('d-sobre').textContent = p.sobre_mi || '';
+    $('d-vision-box').classList.toggle('hidden', !p.vision_beework);
+    $('d-vision').textContent = p.vision_beework || '';
+    $('d-trabajo').textContent = lista(p.roles, ROL) + '\n' + lista(p.modalidades, MOD) + '\n' + lista(p.dias, DIA) + ' · ' + lista(p.franjas, FRA);
+    $('d-fee').textContent = FEE[mod][0];
+    $('d-fee-nota').textContent = MOD[mod] + '. ' + FEE[mod][1];
+    $('d-wa').href = WA + encodeURIComponent('Hola, vi el perfil de ' + nombre(p) + ' en el buscador y quiero pedir una entrevista. Modalidad: ' + MOD[mod] + '.');
+    $('dlg').showModal();
+  }
+  $('d-cerrar').addEventListener('click', function () { $('dlg').close(); });
+  $('dlg').addEventListener('click', function (ev) { if (ev.target === this) this.close(); });
+  ['f-rol', 'f-mod', 'f-fra'].forEach(function (id) { $(id).addEventListener('change', pintar); });
+  $('f-zona').addEventListener('input', pintar);
+
+  bw.db.rpc('buscar_perfiles').then(function (r) {
+    if (r.error) { $('cuenta').textContent = 'No pudimos cargar los perfiles. Probá de nuevo en un momento.'; return; }
+    TODOS = r.data || [];
+    if (!TODOS.length) {
+      $('vacio-t').textContent = 'Estamos validando los primeros perfiles';
+      $('vacio-p').textContent = 'Contanos qué necesitás y te presentamos a la persona indicada de nuestra base.';
+    }
+    pintar();
+  });
+})();
+</script>
+</body>
+</html>

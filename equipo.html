@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Panel del equipo — BeeWork Hogar</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plataforma.css">
+<style>
+  .topbar.eq{background:var(--cafe);border-bottom:0;}
+  .topbar.eq .brand-be{color:#fff;} .topbar.eq .brand-ho{color:var(--arena);}
+  .topbar.eq .topnav{color:var(--arena);}
+  main.eq{margin-top:0;padding-top:24px;}
+  .filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .lista{display:flex;flex-direction:column;gap:4px;max-height:70vh;overflow:auto;}
+  .item{font-family:inherit;text-align:left;width:100%;border:0;background:transparent;border-radius:10px;padding:12px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--text);min-height:56px;}
+  .item:hover{background:var(--arena);}
+  .item[aria-current=true]{background:var(--arena-osc);}
+  .item strong{display:block;font-size:15px;color:var(--cafe);}
+  .item small{font-size:13px;color:var(--text-dim);}
+  dl.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 18px;}
+  dl.datos dt{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--text-dim);text-transform:uppercase;}
+  dl.datos dd{font-size:15px;word-break:break-word;}
+  .bloque{border-top:1px solid var(--line);padding-top:16px;margin-top:16px;}
+  .bloque h3{font-size:15px;font-weight:700;color:var(--cafe);margin-bottom:10px;}
+  .sellos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px;}
+  .sellos .check{margin-top:6px;align-items:center;}
+  .parrafo{font-size:15px;white-space:pre-line;}
+</style>
+</head>
+<body>
+<div class="topbar eq">
+  <div class="wrap">
+    <span class="brand"><span class="brand-word"><span class="brand-be">BEEWORK HOGAR</span><span class="brand-ho">PANEL DEL EQUIPO</span></span></span>
+    <nav class="topnav"><span id="quien"></span><button type="button" class="btn sec sm" id="salir">Salir</button></nav>
+  </div>
+</div>
+
+<main class="eq">
+  <div class="wrap">
+    <p class="card" id="cargando">Cargando…</p>
+    <div class="grid hidden" id="app">
+      <aside class="col-side">
+        <div class="card">
+          <div class="card-head"><h2>Perfiles</h2><button type="button" class="btn sec sm" id="recargar">Actualizar</button></div>
+          <div class="filtros" id="filtros"></div>
+          <div class="lista" id="lista"></div>
+        </div>
+      </aside>
+      <div class="col-main">
+        <section class="card" id="detalle"><p>Elegí un perfil de la lista.</p></section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="plataforma.js"></script>
+<script>
+(function () {
+  var $ = bw.$, db = bw.db, TODOS = [], filtro = 'en_revision', actual = null;
+  var ESTADOS = { en_revision: 'Para validar', correccion: 'En corrección', borrador: 'Sin enviar', publicado: 'Publicados', pausado: 'En pausa', no_avanza: 'No avanza' };
+  var ROL = { casas: 'Personal de casas particulares', ninera: 'Cuidado de niños', mayores: 'Acompañante de adultos mayores' };
+  var MOD = { fija: 'Fija', hora: 'Por hora semanal', unica: 'Por única vez' };
+  var DIA = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
+  var FRA = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' };
+  var DOCN = { cuil: 'Constancia de CUIL', antecedentes: 'Certificado de antecedentes penales', otro: 'Otro documento' };
+  var SELLOS = [['sello_cuil', 'CUIL revisado'], ['sello_antecedentes', 'Antecedentes revisados'], ['sello_test', 'Test psicotécnico hecho'], ['sello_entrevista', 'Entrevista hecha'], ['sello_referencias', 'Referencias verificadas']];
+
+  function el(tag, attrs, texto) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+  function uno(x) { return Array.isArray(x) ? (x[0] || {}) : (x || {}); }
+  function nombres(lista, mapa) { return (lista || []).map(function (v) { return mapa[v] || v; }).join(', ') || 'Sin cargar'; }
+  function wa(tel) { var n = String(tel || '').replace(/\D/g, ''); return n ? 'https://wa.me/54' + (n.indexOf('54') === 0 ? n.slice(2) : n) : null; }
+
+  async function iniciar() {
+    var s = await db.auth.getSession();
+    if (!s.data.session) { location.replace(bw.base + 'cuenta.html?ingresar'); return; }
+    $('quien').textContent = s.data.session.user.email;
+    var r = await db.rpc('reclamar_equipo');
+    if (r.error || r.data !== true) {
+      $('cargando').textContent = 'Esta cuenta no tiene acceso al panel del equipo.';
+      return;
+    }
+    await cargar();
+    $('cargando').classList.add('hidden');
+    $('app').classList.remove('hidden');
+  }
+  async function cargar() {
+    var r = await db.from('trabajadoras').select('*, perfiles(*), validaciones(*), documentos(*)').order('actualizado', { ascending: false });
+    if (r.error) { $('lista').textContent = 'No se pudo cargar la lista.'; return; }
+    TODOS = r.data.map(function (t) { t.p = uno(t.perfiles); t.v = uno(t.validaciones); t.docs = t.documentos || []; if (!t.v.estado) t.v.estado = 'borrador'; return t; });
+    pintarFiltros(); pintarLista();
+    if (actual) { var t = TODOS.filter(function (x) { return x.id === actual; })[0]; if (t) pintarDetalle(t); }
+  }
+  function pintarFiltros() {
+    var c = $('filtros'); c.textContent = '';
+    Object.keys(ESTADOS).forEach(function (k) {
+      var n = TODOS.filter(function (t) { return t.v.estado === k; }).length;
+      var b = el('button', { type: 'button', 'class': 'chip', 'aria-pressed': k === filtro ? 'true' : 'false' }, ESTADOS[k] + ' (' + n + ')');
+      b.addEventListener('click', function () { filtro = k; pintarFiltros(); pintarLista(); });
+      c.appendChild(b);
+    });
+  }
+  function pintarLista() {
+    var c = $('lista'); c.textContent = '';
+    var lista = TODOS.filter(function (t) { return t.v.estado === filtro; });
+    if (!lista.length) { c.appendChild(el('p', { 'class': 'hint' }, 'No hay perfiles en este estado.')); return; }
+    lista.forEach(function (t) {
+      var b = el('button', { type: 'button', 'class': 'item', 'aria-current': t.id === actual ? 'true' : 'false' });
+      var d = el('span');
+      d.appendChild(el('strong', {}, ((t.p.nombre || '') + ' ' + (t.p.apellido || '')).trim() || 'Sin nombre'));
+      d.appendChild(el('small', {}, nombres(t.roles, ROL)));
+      b.appendChild(d);
+      b.appendChild(el('span', { 'class': 'pill' }, t.docs.length + ' doc.'));
+      b.addEventListener('click', function () { actual = t.id; pintarLista(); pintarDetalle(t); });
+      c.appendChild(b);
+    });
+  }
+  function dato(dl, k, v, href) {
+    dl.appendChild(el('dt', {}, k));
+    var dd = el('dd');
+    if (href && v) dd.appendChild(el('a', { href: href, target: '_blank', rel: 'noopener' }, v)); else dd.textContent = v || 'Sin cargar';
+    dl.appendChild(dd);
+  }
+  function bloque(cont, titulo) { var b = el('div', { 'class': 'bloque' }); b.appendChild(el('h3', {}, titulo)); cont.appendChild(b); return b; }
+
+  function pintarDetalle(t) {
+    var c = $('detalle'); c.textContent = '';
+    var head = el('div', { 'class': 'card-head' });
+    var hd = el('div');
+    hd.appendChild(el('h2', {}, ((t.p.nombre || '') + ' ' + (t.p.apellido || '')).trim() || 'Sin nombre'));
+    hd.appendChild(el('p', { 'class': 'sub' }, nombres(t.roles, ROL) + ' · ' + (t.p.localidad || 'sin localidad')));
+    head.appendChild(hd);
+    head.appendChild(el('span', { 'class': 'pill' + (t.v.estado === 'publicado' ? ' ok' : t.v.estado === 'en_revision' ? ' aviso' : '') }, ESTADOS[t.v.estado] || t.v.estado));
+    c.appendChild(head);
+    if (!t.acepta_publicar) c.appendChild(el('p', { 'class': 'aviso' }, 'Todavía no autorizó aparecer en el buscador. No se puede publicar.'));
+
+    var dl = el('dl', { 'class': 'datos' });
+    dato(dl, 'Celular', t.p.telefono, wa(t.p.telefono));
+    dato(dl, 'DNI', t.p.dni);
+    dato(dl, 'Nacimiento', t.p.fecha_nacimiento ? t.p.fecha_nacimiento.split('-').reverse().join('/') : null);
+    dato(dl, 'Barrio', t.p.barrio);
+    dato(dl, 'Domicilio', t.p.domicilio);
+    dato(dl, 'Modalidad', nombres(t.modalidades, MOD));
+    dato(dl, 'Días', nombres(t.dias, DIA));
+    dato(dl, 'Horarios', nombres(t.franjas, FRA));
+    dato(dl, 'Años de experiencia', t.anios_experiencia == null ? null : String(t.anios_experiencia));
+    dato(dl, 'Código de embajadora', t.codigo_embajadora);
+    var b0 = bloque(c, 'Datos'); b0.appendChild(dl);
+
+    var b1 = bloque(c, 'Presentación');
+    b1.appendChild(el('p', { 'class': 'parrafo' }, t.sobre_mi || 'Sin cargar'));
+    if (t.experiencia) b1.appendChild(el('p', { 'class': 'parrafo hint' }, t.experiencia));
+
+    var b2 = bloque(c, 'Referencias');
+    if (!(t.referencias || []).length) b2.appendChild(el('p', { 'class': 'hint' }, 'Sin referencias cargadas.'));
+    (t.referencias || []).forEach(function (r) {
+      var p = el('p', { 'class': 'parrafo' });
+      p.appendChild(document.createTextNode((r.nombre || 'Sin nombre') + ' · ' + (r.relacion || 'sin detalle') + ' · '));
+      var w = wa(r.telefono);
+      if (w) p.appendChild(el('a', { href: w, target: '_blank', rel: 'noopener' }, r.telefono)); else p.appendChild(document.createTextNode('sin celular'));
+      b2.appendChild(p);
+    });
+
+    var b3 = bloque(c, 'Documentos');
+    if (!t.docs.length) b3.appendChild(el('p', { 'class': 'hint' }, 'Todavía no cargó documentos.'));
+    t.docs.forEach(function (d) {
+      var fila = el('div', { 'class': 'doc' });
+      var info = el('div', { 'class': 'doc-info' });
+      info.appendChild(el('strong', {}, DOCN[d.tipo] || d.tipo));
+      info.appendChild(el('span', { 'class': 'hint' }, 'Cargado el ' + new Date(d.subido).toLocaleDateString('es-AR') + (d.nota ? ' · Nota: ' + d.nota : '')));
+      fila.appendChild(info);
+      var acc = el('div', { 'class': 'doc-actions' });
+      acc.appendChild(el('span', { 'class': 'pill' + (d.estado === 'revisado' ? ' ok' : d.estado === 'rechazado' ? ' aviso' : '') }, d.estado === 'revisado' ? 'Revisado' : d.estado === 'rechazado' ? 'Rechazado' : 'Pendiente'));
+      var ver = el('button', { type: 'button', 'class': 'btn sec sm' }, 'Ver archivo');
+      ver.addEventListener('click', async function () {
+        var r = await db.storage.from('documentos').createSignedUrl(d.path, 120);
+        if (r.error) return bw.msg($('msg-panel'), 'No se pudo abrir el archivo.', 'err');
+        window.open(r.data.signedUrl, '_blank', 'noopener');
+      });
+      var ok = el('button', { type: 'button', 'class': 'btn sm' }, 'Está bien');
+      ok.addEventListener('click', function () { marcarDoc(d, 'revisado', null); });
+      var no = el('button', { type: 'button', 'class': 'btn sec sm' }, 'Rechazar');
+      no.addEventListener('click', function () {
+        var nota = $('nota-doc-' + d.id).value.trim();
+        if (!nota) return bw.msg($('msg-panel'), 'Escribí el motivo del rechazo en el campo del documento.', 'err');
+        marcarDoc(d, 'rechazado', nota);
+      });
+      acc.appendChild(ver); acc.appendChild(ok); acc.appendChild(no);
+      fila.appendChild(acc);
+      b3.appendChild(fila);
+      var lab = el('label', { 'class': 'f' }, 'Motivo si se rechaza');
+      lab.appendChild(el('input', { type: 'text', id: 'nota-doc-' + d.id }));
+      b3.appendChild(lab);
+    });
+
+    var b4 = bloque(c, 'Sellos');
+    var gs = el('div', { 'class': 'sellos' });
+    SELLOS.forEach(function (s) {
+      var l = el('label', { 'class': 'check' });
+      var i = el('input', { type: 'checkbox', id: s[0] });
+      i.checked = !!t.v[s[0]];
+      l.appendChild(i); l.appendChild(el('span', {}, s[1]));
+      gs.appendChild(l);
+    });
+    b4.appendChild(gs);
+
+    var b5 = bloque(c, 'Visión BeeWork');
+    var l1 = el('label', { 'class': 'f' }, 'Se publica en el perfil. En qué se destaca y para qué familia es.');
+    var ta = el('textarea', { id: 'vision', maxlength: '1200' }); ta.value = t.v.vision_beework || '';
+    l1.appendChild(ta); b5.appendChild(l1);
+    var l2 = el('label', { 'class': 'f', style: 'margin-top:12px' }, 'Nota para la persona (la ve si pedís una corrección)');
+    var tn = el('textarea', { id: 'nota', maxlength: '600', style: 'min-height:70px' }); tn.value = t.v.nota_para_trabajadora || '';
+    l2.appendChild(tn); b5.appendChild(l2);
+
+    var acc2 = el('div', { 'class': 'row-actions' });
+    [['Guardar sin cambiar el estado', null, 'btn sec'], ['Validar y publicar', 'publicado', 'btn'], ['Pedir corrección', 'correccion', 'btn sec'], ['Pausar', 'pausado', 'btn sec'], ['No avanza', 'no_avanza', 'btn sec']].forEach(function (a) {
+      var b = el('button', { type: 'button', 'class': a[2] }, a[0]);
+      b.addEventListener('click', function () { guardarValidacion(t, a[1]); });
+      acc2.appendChild(b);
+    });
+    c.appendChild(acc2);
+    c.appendChild(el('p', { 'class': 'msg', id: 'msg-panel', role: 'status', 'aria-live': 'polite', style: 'margin-top:10px' }));
+  }
+
+  async function marcarDoc(d, estado, nota) {
+    var r = await db.from('documentos').update({ estado: estado, nota: nota }).eq('id', d.id);
+    if (r.error) return bw.msg($('msg-panel'), bw.errorTexto(r.error), 'err');
+    await cargar();
+  }
+  async function guardarValidacion(t, estado) {
+    var m = $('msg-panel'), cambios = {};
+    SELLOS.forEach(function (s) { cambios[s[0]] = $(s[0]).checked; });
+    cambios.vision_beework = $('vision').value.trim() || null;
+    cambios.nota_para_trabajadora = $('nota').value.trim() || null;
+    if (estado === 'publicado') {
+      if (!t.acepta_publicar) return bw.msg(m, 'No se puede publicar: falta su autorización para aparecer en el buscador.', 'err');
+      if (!cambios.sello_cuil || !cambios.sello_antecedentes) return bw.msg(m, 'Para publicar tienen que estar revisados el CUIL y los antecedentes.', 'err');
+      if (!cambios.sello_test) return bw.msg(m, 'Para publicar tiene que estar hecho el test psicotécnico.', 'err');
+      if (!cambios.vision_beework) return bw.msg(m, 'Para publicar falta escribir la Visión BeeWork.', 'err');
+    }
+    if (estado === 'correccion' && !cambios.nota_para_trabajadora) return bw.msg(m, 'Escribí en la nota qué tiene que corregir.', 'err');
+    if (estado) {
+      var s = await db.auth.getSession();
+      cambios.estado = estado; cambios.revisado = new Date().toISOString(); cambios.revisado_por = s.data.session.user.id;
+    }
+    bw.msg(m, 'Guardando…');
+    var r = await db.from('validaciones').update(cambios).eq('trabajadora_id', t.id);
+    if (r.error) return bw.msg(m, bw.errorTexto(r.error), 'err');
+    if (estado) filtro = estado;
+    await cargar();
+    bw.msg($('msg-panel'), 'Guardado.', 'ok');
+  }
+
+  $('recargar').addEventListener('click', cargar);
+  $('salir').addEventListener('click', async function () { await db.auth.signOut(); location.href = bw.base + 'cuenta.html?ingresar'; });
+  iniciar();
+})();
+</script>
+</body>
+</html>
