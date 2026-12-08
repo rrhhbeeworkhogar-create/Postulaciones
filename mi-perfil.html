@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Mi perfil — BeeWork Hogar</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plataforma.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="BeeWork Hogar, inicio">
+      <svg viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="45,8 65,8 75,26 65,44 45,44 35,26" fill="#C1642F"/>
+        <polygon points="10,30 30,30 40,48 30,66 10,66 0,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="80,30 100,30 110,48 100,66 80,66 70,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="45,52 65,52 75,70 65,88 45,88 35,70" fill="#5C4A3A"/>
+      </svg>
+      <span class="brand-word"><span class="brand-be">BEEWORK</span><span class="brand-ho">HOGAR</span></span>
+    </a>
+    <nav class="topnav"><span id="quien"></span><button type="button" class="btn sec sm" id="salir">Salir</button></nav>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="wrap">
+    <h1 id="titulo">Tu perfil</h1>
+    <p>Registrarte es gratis. Cuando completes los pasos y validemos tu perfil, las familias van a poder encontrarte.</p>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <p class="card" id="cargando">Cargando tu perfil…</p>
+    <div class="grid hidden" id="app">
+
+      <aside class="col-side">
+        <div class="card">
+          <div class="card-head" style="margin-bottom:0"><h2>Mi estado</h2><span class="pill" id="cuenta-pasos">0 de 7</span></div>
+          <div class="bar" role="img" id="barra-aria" aria-label="0 de 7 pasos completos"><div id="barra"></div></div>
+          <p class="aviso" id="estado-texto"></p>
+          <ul class="steps" id="pasos"></ul>
+          <button type="button" class="btn full" id="enviar" style="margin-top:14px" disabled>Enviar a revisión</button>
+          <p class="msg" id="msg-enviar" role="status" aria-live="polite" style="margin-top:8px"></p>
+        </div>
+      </aside>
+
+      <div class="col-main">
+        <section class="card" id="s-datos">
+          <div class="card-head"><div><h2>1 · Mis datos personales</h2><p class="sub">Tu DNI, teléfono y domicilio no se muestran a las familias.</p></div></div>
+          <div class="form-grid">
+            <label class="f">Nombre<input type="text" id="nombre" autocomplete="given-name"></label>
+            <label class="f">Apellido<input type="text" id="apellido" autocomplete="family-name"></label>
+            <label class="f">Fecha de nacimiento<input type="date" id="fecha_nacimiento"></label>
+            <label class="f">Celular <small>Con característica, sin 0 ni 15.</small><input type="tel" id="telefono" inputmode="numeric" autocomplete="tel-national" placeholder="387 5123456"></label>
+            <label class="f">DNI <small>Solo números.</small><input type="text" id="dni" inputmode="numeric"></label>
+            <label class="f">Localidad<input type="text" id="localidad" placeholder="Salta Capital"></label>
+            <label class="f">Barrio<input type="text" id="barrio"></label>
+            <label class="f">Domicilio<input type="text" id="domicilio" autocomplete="street-address"></label>
+          </div>
+          <div class="row-actions"><button type="button" class="btn" data-guardar="datos">Guardar</button><p class="msg" id="msg-datos" role="status" aria-live="polite"></p></div>
+        </section>
+
+        <section class="card" id="s-trabajo">
+          <div class="card-head"><div><h2>2 · Qué trabajo hago</h2><p class="sub">Podés marcar más de una opción.</p></div></div>
+          <p class="group-title" style="margin-top:0">Tipo de trabajo</p>
+          <div class="chips" data-chips="roles"></div>
+          <p class="group-title">Modalidad</p>
+          <div class="chips" data-chips="modalidades"></div>
+          <div class="row-actions"><button type="button" class="btn" data-guardar="trabajo">Guardar</button><p class="msg" id="msg-trabajo" role="status" aria-live="polite"></p></div>
+        </section>
+
+        <section class="card" id="s-disponibilidad">
+          <div class="card-head"><div><h2>3 · Mi disponibilidad habitual</h2><p class="sub">Los días y horarios en que solés poder trabajar.</p></div></div>
+          <p class="group-title" style="margin-top:0">Días</p>
+          <div class="chips" data-chips="dias"></div>
+          <p class="group-title">Horarios</p>
+          <div class="chips" data-chips="franjas"></div>
+          <div class="row-actions"><button type="button" class="btn" data-guardar="disponibilidad">Guardar</button><p class="msg" id="msg-disponibilidad" role="status" aria-live="polite"></p></div>
+        </section>
+
+        <section class="card" id="s-presentacion">
+          <div class="card-head"><div><h2>4 · Mi presentación</h2><p class="sub">Esto sí lo leen las familias. Contalo con tus palabras.</p></div></div>
+          <div class="stack">
+            <label class="f">Sobre mí <small>Quién sos y cómo trabajás. Mínimo 40 letras.</small><textarea id="sobre_mi" maxlength="1200"></textarea></label>
+            <label class="f" style="max-width:260px">Años de experiencia<input type="number" id="anios_experiencia" min="0" max="70" inputmode="numeric"></label>
+            <label class="f">Experiencia <small>Dónde trabajaste y qué tareas hacías. Opcional.</small><textarea id="experiencia" maxlength="1500"></textarea></label>
+          </div>
+          <div class="row-actions"><button type="button" class="btn" data-guardar="presentacion">Guardar</button><p class="msg" id="msg-presentacion" role="status" aria-live="polite"></p></div>
+        </section>
+
+        <section class="card" id="s-documentos">
+          <div class="card-head"><div><h2>5 · Documentación y referencias</h2><p class="sub">Tus documentos solo los ve el equipo de BeeWork Hogar. Las familias ven el sello, nunca el archivo.</p></div></div>
+          <div id="docs"></div>
+          <input type="file" id="archivo" class="hidden" accept="application/pdf,image/jpeg,image/png">
+          <p class="msg" id="msg-docs" role="status" aria-live="polite"></p>
+          <p class="hint">Archivos PDF, JPG o PNG de hasta 10 MB. Podés sacarle una foto con el celular.</p>
+
+          <p class="group-title">Referencias laborales</p>
+          <p class="sub" style="margin-bottom:10px">Personas para las que trabajaste. Cargá al menos una; las llamamos nosotros.</p>
+          <div class="form-grid">
+            <label class="f">Nombre<input type="text" id="ref1_nombre"></label>
+            <label class="f">Celular<input type="tel" id="ref1_telefono" inputmode="numeric"></label>
+            <label class="f">Qué trabajo hacías<input type="text" id="ref1_relacion"></label>
+          </div>
+          <div class="form-grid" style="margin-top:14px">
+            <label class="f">Nombre (segunda)<input type="text" id="ref2_nombre"></label>
+            <label class="f">Celular<input type="tel" id="ref2_telefono" inputmode="numeric"></label>
+            <label class="f">Qué trabajo hacías<input type="text" id="ref2_relacion"></label>
+          </div>
+          <div class="row-actions"><button type="button" class="btn" data-guardar="referencias">Guardar referencias</button><p class="msg" id="msg-referencias" role="status" aria-live="polite"></p></div>
+        </section>
+
+        <section class="card" id="s-test">
+          <div class="card-head"><div><h2>6 · Test psicotécnico</h2><p class="sub">Lleva unos 15 minutos. No hay respuestas buenas ni malas.</p></div><span class="pill" id="pill-test">Pendiente</span></div>
+          <a class="btn sec" href="test.html" target="_blank" rel="noopener">Hacer el test</a>
+          <p class="hint">Cuando lo completes, el equipo lo revisa y marca este paso.</p>
+        </section>
+
+        <section class="card" id="s-validacion">
+          <div class="card-head"><div><h2>7 · Validación de BeeWork Hogar</h2><p class="sub">Revisamos tu documentación, llamamos a tus referencias y te entrevistamos.</p></div><span class="pill" id="pill-validacion">Pendiente</span></div>
+          <p class="aviso hidden" id="nota-equipo"></p>
+          <label class="check"><input type="checkbox" id="acepta_publicar"><span>Acepto que mi nombre de pila, mi zona, mi experiencia y mi presentación aparezcan en el buscador de BeeWork Hogar. Mi teléfono, mi DNI y mi domicilio no se publican.</span></label>
+          <p class="hint">Sin esta autorización no podemos mostrar tu perfil a las familias. Podés pedir la baja cuando quieras.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Un servicio de BeeWork SRL · <a href="aviso-legal.html">Aviso legal</a> · ¿Dudas? <a href="https://wa.me/543875488458">387 5488458</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="plataforma.js"></script>
+<script>
+(function () {
+  var $ = bw.$, db = bw.db, uid = null;
+  var P = {}, T = {}, V = {}, DOCS = [], tipoSubiendo = null;
+
+  var OPC = {
+    roles: [['casas', 'Personal de casas particulares'], ['ninera', 'Cuidado de niños'], ['mayores', 'Acompañante de adultos mayores']],
+    modalidades: [['fija', 'Fija'], ['hora', 'Por hora, todas las semanas'], ['unica', 'Por única vez']],
+    dias: [['lun', 'Lunes'], ['mar', 'Martes'], ['mie', 'Miércoles'], ['jue', 'Jueves'], ['vie', 'Viernes'], ['sab', 'Sábado'], ['dom', 'Domingo']],
+    franjas: [['manana', 'Mañana (7 a 13)'], ['tarde', 'Tarde (13 a 19)'], ['noche', 'Noche (19 a 7)']]
+  };
+  var TIPOS_DOC = [
+    { tipo: 'cuil', nombre: 'Constancia de CUIL', ayuda: 'Cómo obtenerla en ANSES', link: 'https://www.argentina.gob.ar/servicio/solicitar-constancia-de-cuil' },
+    { tipo: 'antecedentes', nombre: 'Certificado de antecedentes penales', ayuda: 'Cómo tramitarlo en el Registro Nacional de Reincidencia', link: 'https://www.argentina.gob.ar/justicia/reincidencia/antecedentespenales' }
+  ];
+  var CAMPOS_DATOS = ['nombre', 'apellido', 'fecha_nacimiento', 'telefono', 'dni', 'localidad', 'barrio', 'domicilio'];
+
+  function el(tag, attrs, texto) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+  function vacio(v) { return v == null || String(v).trim() === ''; }
+
+  /* ---------- carga ---------- */
+  async function iniciar() {
+    var s = await db.auth.getSession();
+    if (!s.data.session) { location.replace(bw.base + 'cuenta.html?ingresar'); return; }
+    uid = s.data.session.user.id;
+    $('quien').textContent = s.data.session.user.email;
+    try {
+      var p = await db.from('perfiles').select('*').eq('id', uid).maybeSingle();
+      if (p.error) throw p.error;
+      if (!p.data) {
+        var np = await db.from('perfiles').insert({ id: uid, tipo: 'trabajadora' }).select().single();
+        if (np.error) throw np.error;
+        p = np;
+      }
+      P = p.data;
+      var t = await db.from('trabajadoras').select('*').eq('id', uid).maybeSingle();
+      if (t.error) throw t.error;
+      if (!t.data) {
+        var cod = null;
+        try { cod = localStorage.getItem('bw_ref'); } catch (e) {}
+        var nt = await db.from('trabajadoras').insert({ id: uid, terminos_aceptados: new Date().toISOString(), codigo_embajadora: cod }).select().single();
+        if (nt.error) throw nt.error;
+        t = nt;
+      }
+      T = t.data;
+      await recargarEstado();
+      pintarFormularios();
+      $('cargando').classList.add('hidden');
+      $('app').classList.remove('hidden');
+    } catch (e) {
+      $('cargando').textContent = 'No pudimos cargar tu perfil. ' + bw.errorTexto(e);
+    }
+  }
+  async function recargarEstado() {
+    var v = await db.from('validaciones').select('*').eq('trabajadora_id', uid).maybeSingle();
+    V = (v.data) || { estado: 'borrador' };
+    var d = await db.from('documentos').select('*').eq('trabajadora_id', uid).order('subido', { ascending: false });
+    DOCS = d.data || [];
+    pintarDocs(); pintarEstado();
+  }
+
+  /* ---------- formularios ---------- */
+  function pintarFormularios() {
+    CAMPOS_DATOS.forEach(function (c) { $(c).value = P[c] || ''; });
+    ['sobre_mi', 'experiencia'].forEach(function (c) { $(c).value = T[c] || ''; });
+    $('anios_experiencia').value = T.anios_experiencia == null ? '' : T.anios_experiencia;
+    $('acepta_publicar').checked = !!T.acepta_publicar;
+    var refs = T.referencias || [];
+    [1, 2].forEach(function (n) {
+      var r = refs[n - 1] || {};
+      $('ref' + n + '_nombre').value = r.nombre || '';
+      $('ref' + n + '_telefono').value = r.telefono || '';
+      $('ref' + n + '_relacion').value = r.relacion || '';
+    });
+    document.querySelectorAll('[data-chips]').forEach(function (cont) {
+      var campo = cont.getAttribute('data-chips');
+      cont.textContent = '';
+      OPC[campo].forEach(function (o) {
+        var b = el('button', { type: 'button', 'class': 'chip', 'data-valor': o[0], 'aria-pressed': (T[campo] || []).indexOf(o[0]) >= 0 ? 'true' : 'false' }, o[1]);
+        b.addEventListener('click', function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+        cont.appendChild(b);
+      });
+    });
+    if (P.nombre) $('titulo').textContent = 'Tu perfil, ' + P.nombre;
+  }
+  function leerChips(campo) {
+    return Array.prototype.slice.call(document.querySelectorAll('[data-chips="' + campo + '"] .chip[aria-pressed="true"]')).map(function (b) { return b.getAttribute('data-valor'); });
+  }
+  async function guardar(seccion) {
+    var m = $('msg-' + seccion) || $('msg-enviar'), r;
+    bw.msg(m, 'Guardando…');
+    try {
+      if (seccion === 'datos') {
+        var datos = {};
+        CAMPOS_DATOS.forEach(function (c) { var v = $(c).value.trim(); datos[c] = v === '' ? null : v; });
+        if (datos.dni) datos.dni = datos.dni.replace(/\D/g, '');
+        if (datos.telefono) datos.telefono = datos.telefono.replace(/[^\d+]/g, '');
+        if (datos.dni && (datos.dni.length < 7 || datos.dni.length > 8)) return bw.msg(m, 'El DNI tiene que tener 7 u 8 números.', 'err');
+        if (datos.telefono && datos.telefono.replace(/\D/g, '').length < 10) return bw.msg(m, 'Revisá el celular: tiene que incluir la característica.', 'err');
+        datos.actualizado = new Date().toISOString();
+        r = await db.from('perfiles').update(datos).eq('id', uid).select().single();
+        if (r.error) throw r.error;
+        P = r.data;
+        if (P.nombre) $('titulo').textContent = 'Tu perfil, ' + P.nombre;
+      } else {
+        var cambios = { actualizado: new Date().toISOString() };
+        if (seccion === 'trabajo') { cambios.roles = leerChips('roles'); cambios.modalidades = leerChips('modalidades'); }
+        if (seccion === 'disponibilidad') { cambios.dias = leerChips('dias'); cambios.franjas = leerChips('franjas'); }
+        if (seccion === 'presentacion') {
+          var a = $('anios_experiencia').value;
+          cambios.sobre_mi = $('sobre_mi').value.trim() || null;
+          cambios.experiencia = $('experiencia').value.trim() || null;
+          cambios.anios_experiencia = a === '' ? null : Math.max(0, Math.min(70, parseInt(a, 10) || 0));
+        }
+        if (seccion === 'referencias') {
+          cambios.referencias = [1, 2].map(function (n) {
+            return { nombre: $('ref' + n + '_nombre').value.trim(), telefono: $('ref' + n + '_telefono').value.replace(/[^\d+]/g, ''), relacion: $('ref' + n + '_relacion').value.trim() };
+          }).filter(function (x) { return x.nombre || x.telefono; });
+        }
+        if (seccion === 'publicar') cambios.acepta_publicar = $('acepta_publicar').checked;
+        r = await db.from('trabajadoras').update(cambios).eq('id', uid).select().single();
+        if (r.error) throw r.error;
+        T = r.data;
+      }
+      if (m) bw.msg(m, 'Guardado.', 'ok');
+      pintarEstado();
+    } catch (e) { if (m) bw.msg(m, bw.errorTexto(e), 'err'); }
+  }
+  document.querySelectorAll('[data-guardar]').forEach(function (b) {
+    b.addEventListener('click', function () { guardar(b.getAttribute('data-guardar')); });
+  });
+  $('acepta_publicar').addEventListener('change', function () { guardar('publicar'); });
+
+  /* ---------- documentos ---------- */
+  function docDe(tipo) { return DOCS.filter(function (d) { return d.tipo === tipo; })[0]; }
+  function pintarDocs() {
+    var cont = $('docs'); cont.textContent = '';
+    TIPOS_DOC.forEach(function (td) {
+      var d = docDe(td.tipo);
+      var fila = el('div', { 'class': 'doc' });
+      var info = el('div', { 'class': 'doc-info' });
+      info.appendChild(el('strong', {}, td.nombre));
+      info.appendChild(el('a', { href: td.link, target: '_blank', rel: 'noopener' }, td.ayuda));
+      if (d && d.nota) info.appendChild(el('p', { 'class': 'hint' }, 'Nota del equipo: ' + d.nota));
+      fila.appendChild(info);
+      var acc = el('div', { 'class': 'doc-actions' });
+      var estado = !d ? ['Pendiente', 'pill aviso'] : d.estado === 'revisado' ? ['Revisado', 'pill ok'] : d.estado === 'rechazado' ? ['Hay que corregir', 'pill aviso'] : ['Cargado, en revisión', 'pill'];
+      acc.appendChild(el('span', { 'class': estado[1] }, estado[0]));
+      if (d) {
+        var ver = el('button', { type: 'button', 'class': 'btn sec sm' }, 'Ver');
+        ver.addEventListener('click', function () { verDoc(d); });
+        acc.appendChild(ver);
+      }
+      if (!d || d.estado !== 'revisado') {
+        var subir = el('button', { type: 'button', 'class': 'btn sm' }, d ? 'Reemplazar' : 'Cargar');
+        subir.addEventListener('click', function () { tipoSubiendo = td.tipo; $('archivo').value = ''; $('archivo').click(); });
+        acc.appendChild(subir);
+      }
+      fila.appendChild(acc);
+      cont.appendChild(fila);
+    });
+  }
+  async function verDoc(d) {
+    var r = await db.storage.from('documentos').createSignedUrl(d.path, 120);
+    if (r.error) return bw.msg($('msg-docs'), 'No se pudo abrir el archivo.', 'err');
+    window.open(r.data.signedUrl, '_blank', 'noopener');
+  }
+  $('archivo').addEventListener('change', async function () {
+    var f = this.files[0], m = $('msg-docs');
+    if (!f || !tipoSubiendo) return;
+    var ext = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' }[f.type];
+    if (!ext) return bw.msg(m, 'El archivo tiene que ser PDF, JPG o PNG.', 'err');
+    if (f.size > 10 * 1024 * 1024) return bw.msg(m, 'El archivo pesa más de 10 MB. Probá con una foto más liviana.', 'err');
+    bw.msg(m, 'Subiendo…');
+    try {
+      var path = uid + '/' + tipoSubiendo + '-' + Date.now() + '.' + ext;
+      var up = await db.storage.from('documentos').upload(path, f, { contentType: f.type, upsert: false });
+      if (up.error) throw up.error;
+      var anterior = docDe(tipoSubiendo);
+      var ins = await db.from('documentos').insert({ trabajadora_id: uid, tipo: tipoSubiendo, path: path });
+      if (ins.error) throw ins.error;
+      if (anterior) {
+        await db.from('documentos').delete().eq('id', anterior.id);
+        await db.storage.from('documentos').remove([anterior.path]);
+      }
+      bw.msg(m, 'Archivo cargado.', 'ok');
+      await recargarEstado();
+    } catch (e) { bw.msg(m, bw.errorTexto(e), 'err'); }
+  });
+
+  /* ---------- estado y checklist ---------- */
+  function pasos() {
+    var refs = (T.referencias || []).filter(function (r) { return r.nombre && r.telefono; });
+    var docsOk = TIPOS_DOC.every(function (td) { var d = docDe(td.tipo); return d && d.estado !== 'rechazado'; });
+    return [
+      ['s-datos', 'Mis datos personales', ['nombre', 'apellido', 'fecha_nacimiento', 'telefono', 'dni', 'localidad'].every(function (c) { return !vacio(P[c]); })],
+      ['s-trabajo', 'Qué trabajo hago', (T.roles || []).length > 0 && (T.modalidades || []).length > 0],
+      ['s-disponibilidad', 'Mi disponibilidad', (T.dias || []).length > 0 && (T.franjas || []).length > 0],
+      ['s-presentacion', 'Mi presentación', (T.sobre_mi || '').trim().length >= 40 && T.anios_experiencia != null],
+      ['s-documentos', 'Documentación y referencias', docsOk && refs.length > 0],
+      ['s-test', 'Test psicotécnico', !!V.sello_test],
+      ['s-validacion', 'Validación de BeeWork', V.estado === 'publicado']
+    ];
+  }
+  function pintarEstado() {
+    var ps = pasos(), hechos = ps.filter(function (p) { return p[2]; }).length;
+    var lista = $('pasos'); lista.textContent = '';
+    ps.forEach(function (p) {
+      var li = el('li');
+      var a = el('a', { href: '#' + p[0] });
+      a.appendChild(el('span', { 'class': 'dot' + (p[2] ? ' on' : ''), 'aria-hidden': 'true' }));
+      a.appendChild(document.createTextNode(p[1]));
+      li.appendChild(a);
+      li.appendChild(el('span', { 'class': 'pill' + (p[2] ? ' ok' : '') }, p[2] ? 'Listo' : 'Pendiente'));
+      lista.appendChild(li);
+    });
+    $('cuenta-pasos').textContent = hechos + ' de 7';
+    $('barra').style.width = Math.round(hechos / 7 * 100) + '%';
+    $('barra-aria').setAttribute('aria-label', hechos + ' de 7 pasos completos');
+    $('pill-test').textContent = V.sello_test ? 'Listo' : 'Pendiente';
+    $('pill-test').className = 'pill' + (V.sello_test ? ' ok' : '');
+
+    var propios = ps.slice(0, 5).every(function (p) { return p[2]; });
+    var faltan = ps.slice(0, 5).filter(function (p) { return !p[2]; }).length;
+    var est = V.estado || 'borrador', txt = $('estado-texto'), btn = $('enviar');
+    var nombres = { borrador: 'Sin enviar', en_revision: 'En revisión', correccion: 'Hay que corregir', publicado: 'Publicado', pausado: 'En pausa', no_avanza: 'No avanza' };
+    $('pill-validacion').textContent = nombres[est] || 'Pendiente';
+    $('pill-validacion').className = 'pill' + (est === 'publicado' ? ' ok' : est === 'correccion' ? ' aviso' : '');
+    txt.className = 'aviso' + (est === 'publicado' ? ' ok' : '');
+    btn.classList.toggle('hidden', !(est === 'borrador' || est === 'correccion'));
+    btn.disabled = !(propios && T.acepta_publicar);
+    if (est === 'publicado') txt.textContent = 'Tu perfil está publicado. Las familias ya pueden encontrarte.';
+    else if (est === 'en_revision') txt.textContent = 'Recibimos tu perfil. El equipo lo está revisando y te va a escribir por WhatsApp.';
+    else if (est === 'pausado') txt.textContent = 'Tu perfil está en pausa y no aparece en la búsqueda.';
+    else if (est === 'no_avanza') txt.textContent = 'Por ahora tu perfil no avanza. Si tenés dudas, escribinos.';
+    else if (!propios) txt.textContent = 'Tu perfil todavía no aparece en la búsqueda. Te ' + (faltan === 1 ? 'falta 1 paso' : 'faltan ' + faltan + ' pasos') + ' para poder enviarlo.';
+    else if (!T.acepta_publicar) txt.textContent = 'Ya casi. Marcá la autorización del paso 7 para poder enviar tu perfil.';
+    else txt.textContent = 'Tu perfil está completo. Envialo para que lo revisemos.';
+    var nota = $('nota-equipo');
+    nota.classList.toggle('hidden', !(est === 'correccion' && V.nota_para_trabajadora));
+    nota.textContent = V.nota_para_trabajadora ? 'Nota del equipo: ' + V.nota_para_trabajadora : '';
+  }
+  $('enviar').addEventListener('click', async function () {
+    var m = $('msg-enviar'); this.disabled = true; bw.msg(m, 'Enviando…');
+    var r = await db.rpc('enviar_a_revision');
+    if (r.error) { bw.msg(m, bw.errorTexto(r.error), 'err'); this.disabled = false; return; }
+    bw.msg(m, 'Perfil enviado.', 'ok');
+    await recargarEstado();
+  });
+  $('salir').addEventListener('click', async function () { await db.auth.signOut(); location.href = bw.base + 'cuenta.html?ingresar'; });
+
+  iniciar();
+})();
+</script>
+</body>
+</html>
