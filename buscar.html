@@ -95,7 +95,7 @@
       <a href="#como">Cómo funciona</a>
     </div>
 
-    <div class="res-head"><h2 id="cuenta" aria-live="polite">Buscando perfiles…</h2><p class="hint" style="margin:0">Podés pedir entrevista con hasta 3 perfiles por pedido.</p></div>
+    <div class="res-head"><h2 id="cuenta" aria-live="polite">Buscando perfiles…</h2><p class="hint" style="margin:0">Con un pase contactás hasta 5 perfiles.</p></div>
     <div class="cards" id="cards"></div>
     <div class="vacio hidden" id="vacio">
       <h3 id="vacio-t">Todavía no hay perfiles publicados con ese filtro</h3>
@@ -104,9 +104,9 @@
     </div>
 
     <div class="pasos3" id="como">
-      <div class="paso"><span aria-hidden="true">1</span><h3>Elegí hasta 3 perfiles</h3><p>Mirá sus sellos, su experiencia y la Visión BeeWork de cada persona.</p></div>
+      <div class="paso"><span aria-hidden="true">1</span><h3>Buscá gratis</h3><p>Mirá los sellos, las referencias validadas y la Visión BeeWork de cada persona.</p></div>
       <div class="paso"><span aria-hidden="true">2</span><h3>Contanos qué necesitás</h3><p>Modalidad, días y horarios. Con eso ves tu cotización y la garantía que te corresponde.</p></div>
-      <div class="paso"><span aria-hidden="true">3</span><h3>Activá tu pedido</h3><p>Con un pago único se habilita el contacto y coordinamos la entrevista. El sueldo lo acordás directo con la persona.</p></div>
+      <div class="paso"><span aria-hidden="true">3</span><h3>Activá tu pase</h3><p>Se habilita el contacto y arreglás directo la entrevista. El sueldo lo acordás con la persona.</p></div>
     </div>
   </div>
 </main>
@@ -117,6 +117,7 @@
     <div class="sellos-fila" id="d-sellos"></div>
     <div><h3>Sobre mí</h3><p id="d-sobre"></p></div>
     <div class="vision" id="d-vision-box"><b>VISIÓN BEEWORK</b><p id="d-vision" style="display:block;-webkit-line-clamp:unset"></p></div>
+    <div id="d-refs-box"><h3>Lo que dicen quienes ya contrataron a esta persona</h3><div id="d-refs"></div></div>
     <div><h3>Trabajo y disponibilidad</h3><p id="d-trabajo"></p></div>
     <div class="precio">
       <h3>Armá tu pedido</h3>
@@ -129,12 +130,12 @@
       <div class="row-actions"><button type="button" class="btn" id="p-cotizar">Ver mi cotización</button><p class="msg" id="p-msg" role="status" aria-live="polite"></p></div>
     </div>
     <div class="precio hidden" id="p-resultado">
-      <h3>Tu cotización · le pagás a BeeWork Hogar una sola vez</h3>
+      <h3>Tu cotización · le pagás a BeeWork Hogar</h3>
       <strong id="d-fee"></strong>
       <p id="d-fee-nota" style="font-size:14px"></p>
       <p id="d-garantia" style="font-size:14px;margin-top:6px"></p>
       <p class="hint">El teléfono se habilita al activar el pedido. El sueldo lo acordás y lo pagás directo a la persona.</p>
-      <div class="dlg-actions" style="margin-top:12px"><a class="btn" id="d-wa" target="_blank" rel="noopener">Pedir entrevista</a></div>
+      <div class="dlg-actions" style="margin-top:12px"><a class="btn" id="d-wa" target="_blank" rel="noopener">Quiero mi pase</a></div>
     </div>
     <div class="dlg-actions">
       <button type="button" class="btn sec" id="d-cerrar">Cerrar</button>
@@ -153,10 +154,11 @@
   var MOD = { fija: 'Fija', hora: 'Por hora semanal', unica: 'Por única vez' };
   var DIA = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
   var FRA = { manana: 'mañana', tarde: 'tarde', noche: 'noche' };
-  var FEE = {
-    fija: ['$150.000', 'Para activar la búsqueda. Otros $150.000 a los 30 días, si la persona queda.', 'Garantía: durante los primeros 30 días, si la persona no queda, buscamos otra sin costo.'],
-    hora: ['$30.000', 'Pago único. La misma persona todas las semanas.', 'Garantía: durante 2 meses podés pedir hasta 3 cambios de perfil sin pagar de nuevo.'],
-    unica: ['$15.000', 'Pago único para activar el pedido.', 'Garantía: si la persona no puede ir, te proponemos otra para la misma fecha.']
+  var PASE = ['$15.000', 'Pase de 30 días. Te habilita el contacto de hasta 5 perfiles validados.'];
+  var EXTRA = {
+    fija: '¿Preferís que la busquemos nosotros? Tenemos un servicio adicional de búsqueda fija, con 30 días de garantía. Pedilo en el mismo mensaje.',
+    hora: 'Con el pase coordinás directo los días y horarios con la persona.',
+    unica: 'Con el pase coordinás directo la fecha con la persona.'
   };
   var DIAS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'], perfilAbierto = null;
   var WA = 'https://wa.me/543875488458?text=';
@@ -176,7 +178,8 @@
     if (p.sello_antecedentes) cont.appendChild(el('span', { 'class': 'pill' }, 'Antecedentes revisados'));
     if (p.sello_test) cont.appendChild(el('span', { 'class': 'pill' }, 'Test psicotécnico'));
     if (p.sello_entrevista) cont.appendChild(el('span', { 'class': 'pill' }, 'Entrevista'));
-    if (p.sello_referencias) cont.appendChild(el('span', { 'class': 'pill' }, 'Referencias verificadas'));
+    if (p.referencias_validadas > 0) cont.appendChild(el('span', { 'class': 'pill ok' }, p.referencias_validadas === 1 ? '1 referencia validada' : p.referencias_validadas + ' referencias validadas'));
+    else if (p.sello_referencias) cont.appendChild(el('span', { 'class': 'pill' }, 'Referencias verificadas'));
     if (p.recomendada) cont.appendChild(el('span', { 'class': 'pill aviso' }, 'Recomendada por una embajadora'));
   }
   function filtrar() {
@@ -229,6 +232,14 @@
     $('d-vision-box').classList.toggle('hidden', !p.vision_beework);
     $('d-vision').textContent = p.vision_beework || '';
     $('d-trabajo').textContent = lista(p.roles, ROL) + '\n' + lista(p.modalidades, MOD) + '\n' + lista(p.dias, DIA) + ' · ' + lista(p.franjas, FRA);
+    var rb = $('d-refs'); rb.textContent = '';
+    (p.referencias || []).forEach(function (r) {
+      var q = el('div', { 'class': 'vision', style: 'margin-top:8px' });
+      q.appendChild(el('p', { style: 'display:block;-webkit-line-clamp:unset' }, r.comentario));
+      q.appendChild(el('b', { style: 'margin:6px 0 0' }, [r.nombre, r.barrio, r.tiempo].filter(Boolean).join(' · ')));
+      rb.appendChild(q);
+    });
+    $('d-refs-box').classList.toggle('hidden', !(p.referencias || []).length);
     perfilAbierto = p;
     var sm = $('p-mod'); sm.textContent = '';
     (p.modalidades && p.modalidades.length ? p.modalidades : ['fija']).forEach(function (m) {
@@ -254,10 +265,10 @@
     var dias = Array.prototype.slice.call(document.querySelectorAll('#p-dias .chip[aria-pressed="true"]')).map(function (b) { return b.getAttribute('data-valor'); });
     if (!dias.length) return bw.msg($('p-msg'), 'Marcá al menos un día para ver tu cotización.', 'err');
     bw.msg($('p-msg'), '');
-    $('d-fee').textContent = FEE[mod][0];
-    $('d-fee-nota').textContent = MOD[mod] + '. ' + FEE[mod][1];
-    $('d-garantia').textContent = FEE[mod][2];
-    $('d-wa').href = WA + encodeURIComponent('Hola, vi el perfil de ' + nombre(p) + ' en el buscador y quiero pedir una entrevista. Modalidad: ' + MOD[mod] + '. Días: ' + lista(dias, DIA) + '. Horario: ' + (FRA[fra] || fra) + '.');
+    $('d-fee').textContent = PASE[0];
+    $('d-fee-nota').textContent = PASE[1];
+    $('d-garantia').textContent = EXTRA[mod];
+    $('d-wa').href = WA + encodeURIComponent('Hola, vi el perfil de ' + nombre(p) + ' en el buscador y quiero el pase para contactar. Modalidad: ' + MOD[mod] + '. Días: ' + lista(dias, DIA) + '. Horario: ' + (FRA[fra] || fra) + '.');
     $('p-resultado').classList.remove('hidden');
   });
   ['p-mod', 'p-fra'].forEach(function (id) { $(id).addEventListener('change', function () { $('p-resultado').classList.add('hidden'); }); });

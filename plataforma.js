@@ -3,6 +3,7 @@
 (function () {
   var URL = 'https://idkgqctnoyzqsrqusjiq.supabase.co';
   var KEY = 'sb_publishable_Isga-EW-DNWlm7JFz7DD0w_JTpsnOzQ';
+  try { var ref = (location.search.match(/[?&]ref=([A-Za-z0-9_-]{2,40})/) || [])[1]; if (ref) localStorage.setItem('bw_ref', ref); } catch (e) {}
   window.bw = {
     db: window.supabase.createClient(URL, KEY),
     base: location.origin + location.pathname.replace(/[^/]*$/, ''),

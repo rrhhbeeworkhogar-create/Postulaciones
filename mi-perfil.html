@@ -99,8 +99,17 @@
           <p class="msg" id="msg-docs" role="status" aria-live="polite"></p>
           <p class="hint">Archivos PDF, JPG o PNG de hasta 10 MB. Podés sacarle una foto con el celular.</p>
 
-          <p class="group-title">Referencias laborales</p>
-          <p class="sub" style="margin-bottom:10px">Personas para las que trabajaste. Cargá al menos una; las llamamos nosotros.</p>
+          <p class="group-title">Referencias validadas</p>
+          <p class="sub" style="margin-bottom:10px">Mandales tu enlace a las personas para las que trabajaste. Cada referencia validada suma en tu perfil y te hace aparecer más arriba en la búsqueda.</p>
+          <div class="row-actions" style="margin-top:0">
+            <a class="btn" id="ref-wa" target="_blank" rel="noopener">Mandar por WhatsApp</a>
+            <button type="button" class="btn sec" id="ref-copiar">Copiar mi enlace</button>
+            <p class="msg" id="msg-ref" role="status" aria-live="polite"></p>
+          </div>
+          <div id="refs-lista" style="margin-top:10px"></div>
+
+          <p class="group-title">O cargá vos los datos</p>
+          <p class="sub" style="margin-bottom:10px">Si preferís, dejanos el nombre y el celular y las contactamos nosotros.</p>
           <div class="form-grid">
             <label class="f">Nombre<input type="text" id="ref1_nombre"></label>
             <label class="f">Celular<input type="tel" id="ref1_telefono" inputmode="numeric"></label>
@@ -138,7 +147,7 @@
 <script>
 (function () {
   var $ = bw.$, db = bw.db, uid = null;
-  var P = {}, T = {}, V = {}, DOCS = [], tipoSubiendo = null;
+  var P = {}, T = {}, V = {}, DOCS = [], REFS = [], tipoSubiendo = null;
 
   var OPC = {
     roles: [['casas', 'Personal de casas particulares'], ['ninera', 'Cuidado de niños'], ['mayores', 'Acompañante de adultos mayores']],
@@ -200,7 +209,9 @@
     V = (v.data) || { estado: 'borrador' };
     var d = await db.from('documentos').select('*').eq('trabajadora_id', uid).order('subido', { ascending: false });
     DOCS = d.data || [];
-    pintarDocs(); pintarEstado();
+    var rr = await db.rpc('mis_referencias');
+    REFS = rr.data || [];
+    pintarDocs(); pintarRefs(); pintarEstado();
   }
 
   /* ---------- formularios ---------- */
@@ -332,6 +343,26 @@
     } catch (e) { bw.msg(m, bw.errorTexto(e), 'err'); }
   });
 
+  function pintarRefs() {
+    var link = bw.base + 'referencia.html?t=' + T.token_ref;
+    var txt = 'Hola, me estoy anotando en BeeWork Hogar para trabajar en casas de familia. ¿Me dejás una referencia? Son dos minutos: ' + link;
+    $('ref-wa').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+    $('ref-copiar').onclick = function () {
+      var m = $('msg-ref');
+      if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { bw.msg(m, 'Enlace copiado.', 'ok'); }, function () { bw.msg(m, link); });
+      else bw.msg(m, link);
+    };
+    var c = $('refs-lista'); c.textContent = '';
+    if (!REFS.length) { c.appendChild(el('p', { 'class': 'hint' }, 'Todavía no recibiste referencias.')); return; }
+    REFS.forEach(function (r) {
+      var fila = el('div', { 'class': 'doc' });
+      var info = el('div', { 'class': 'doc-info' }); info.appendChild(el('strong', {}, r.nombre)); fila.appendChild(info);
+      var est = r.estado === 'validada' ? ['Validada', 'pill ok'] : r.estado === 'descartada' ? ['No se pudo confirmar', 'pill aviso'] : ['Recibida, por confirmar', 'pill'];
+      fila.appendChild(el('span', { 'class': est[1] }, est[0]));
+      c.appendChild(fila);
+    });
+  }
+
   /* ---------- estado y checklist ---------- */
   function pasos() {
     var refs = (T.referencias || []).filter(function (r) { return r.nombre && r.telefono; });
@@ -341,7 +372,7 @@
       ['s-trabajo', 'Qué trabajo hago', (T.roles || []).length > 0 && (T.modalidades || []).length > 0],
       ['s-disponibilidad', 'Mi disponibilidad', (T.dias || []).length > 0 && (T.franjas || []).length > 0],
       ['s-presentacion', 'Mi presentación', (T.sobre_mi || '').trim().length >= 40 && T.anios_experiencia != null],
-      ['s-documentos', 'Documentación y referencias', docsOk && refs.length > 0],
+      ['s-documentos', 'Documentación y referencias', docsOk && (refs.length > 0 || REFS.some(function (r) { return r.estado !== 'descartada'; }))],
       ['s-test', 'Test psicotécnico', !!V.sello_test],
       ['s-validacion', 'Validación de BeeWork', V.estado === 'publicado']
     ];

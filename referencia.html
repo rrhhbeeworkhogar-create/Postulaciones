@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Dejar una referencia — BeeWork Hogar</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plataforma.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="BeeWork Hogar, inicio">
+      <svg viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="45,8 65,8 75,26 65,44 45,44 35,26" fill="#C1642F"/>
+        <polygon points="10,30 30,30 40,48 30,66 10,66 0,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="80,30 100,30 110,48 100,66 80,66 70,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="45,52 65,52 75,70 65,88 45,88 35,70" fill="#5C4A3A"/>
+      </svg>
+      <span class="brand-word"><span class="brand-be">BEEWORK</span><span class="brand-ho">HOGAR</span></span>
+    </a>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="wrap">
+    <h1 id="titulo">Tu recomendación vale mucho</h1>
+    <p id="bajada">Contanos cómo fue trabajar con esta persona. Te lleva dos minutos y le ayuda a conseguir trabajo en una casa de confianza.</p>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <div class="card auth" style="max-width:560px">
+      <p id="cargando">Cargando…</p>
+
+      <form id="form" class="stack hidden" novalidate>
+        <label class="f">Tu nombre y apellido<input type="text" id="nombre" autocomplete="name" required></label>
+        <label class="f">Tu celular <small>Con característica. Lo usamos solo para confirmar tu referencia; no se publica.</small><input type="tel" id="telefono" inputmode="numeric" autocomplete="tel-national" placeholder="387 5123456" required></label>
+        <label class="f">Tu barrio o localidad<input type="text" id="barrio"></label>
+        <label class="f">¿Qué trabajo hizo para vos?<input type="text" id="tareas" placeholder="Ej.: limpieza y cuidado de mis hijos"></label>
+        <label class="f">¿Cuánto tiempo trabajó con vos?
+          <select id="tiempo"><option value="">Elegí una opción</option><option>Menos de 6 meses</option><option>Entre 6 meses y 1 año</option><option>Entre 1 y 3 años</option><option>Más de 3 años</option></select>
+        </label>
+        <label class="f">¿Volverías a contratar a esta persona?
+          <select id="volveria"><option value="si">Sí</option><option value="no">No</option></select>
+        </label>
+        <label class="f">Contanos con tus palabras <small>Cómo trabaja, en qué se destaca.</small><textarea id="comentario" maxlength="600"></textarea></label>
+        <label class="check"><input type="checkbox" id="autoriza"><span>Acepto que mi nombre de pila, mi barrio y mi comentario aparezcan en su perfil. Mi celular no se publica.</span></label>
+        <button type="submit" class="btn full" id="enviar">Enviar mi referencia</button>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </form>
+
+      <div id="gracias" class="stack hidden">
+        <h2>¡Gracias por tu referencia!</h2>
+        <p>La recibimos. En estos días te vamos a escribir por WhatsApp para confirmarla.</p>
+        <div class="aviso ok">
+          <strong>¿Conocés a más personas de confianza?</strong>
+          <p style="margin-top:4px">Sumate como embajadora de BeeWork Hogar: recomendás y ganás.</p>
+        </div>
+        <a class="btn" href="embajadora-form.html">Quiero ser embajadora</a>
+      </div>
+
+      <div id="error" class="stack hidden">
+        <h2>Este enlace no es válido</h2>
+        <p>Pedile a la persona que te lo vuelva a mandar, o escribinos al <a href="https://wa.me/543875488458">387 5488458</a>.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Un servicio de BeeWork SRL · <a href="aviso-legal.html">Aviso legal</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="plataforma.js"></script>
+<script>
+(function () {
+  var $ = bw.$, db = bw.db;
+  var token = (location.search.match(/[?&]t=([0-9a-fA-F-]{36})/) || [])[1];
+  function ver(id) { ['cargando', 'form', 'gracias', 'error'].forEach(function (v) { $(v).classList.toggle('hidden', v !== id); }); }
+  var ERR = {
+    telefono: 'Revisá tu celular: tiene que incluir la característica.',
+    nombre: 'Escribí tu nombre y apellido.',
+    mismo_telefono: 'Ese celular es el de la persona recomendada. La referencia tiene que dejarla otra persona.',
+    repetida: 'Ya recibimos una referencia con ese celular. ¡Gracias!',
+    limite: 'Esta persona ya tiene varias referencias esperando revisión. Probá más adelante.',
+    no_encontrada: 'Este enlace no es válido.'
+  };
+  if (!token) { ver('error'); return; }
+  db.rpc('datos_referencia', { p_token: token }).then(function (r) {
+    if (r.error || r.data == null) { ver('error'); return; }
+    var n = String(r.data || '').split(' ')[0];
+    if (n) {
+      $('titulo').textContent = 'Tu recomendación ayuda a ' + n;
+      $('bajada').textContent = 'Contanos cómo fue trabajar con ' + n + '. Te lleva dos minutos y le ayuda a conseguir trabajo en una casa de confianza.';
+    }
+    ver('form');
+  });
+  $('form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var m = $('msg');
+    if ($('nombre').value.trim().length < 2) return bw.msg(m, ERR.nombre, 'err');
+    if ($('telefono').value.replace(/\D/g, '').length < 10) return bw.msg(m, ERR.telefono, 'err');
+    $('enviar').disabled = true; bw.msg(m, 'Enviando…');
+    var r = await db.rpc('dejar_referencia', {
+      p_token: token, p_nombre: $('nombre').value, p_telefono: $('telefono').value, p_barrio: $('barrio').value,
+      p_tareas: $('tareas').value, p_tiempo: $('tiempo').value, p_volveria: $('volveria').value === 'si',
+      p_comentario: $('comentario').value, p_autoriza: $('autoriza').checked
+    });
+    $('enviar').disabled = false;
+    if (r.error) return bw.msg(m, bw.errorTexto(r.error), 'err');
+    if (r.data === 'ok') return ver('gracias');
+    bw.msg(m, ERR[r.data] || 'No se pudo enviar. Probá de nuevo.', 'err');
+  });
+})();
+</script>
+</body>
+</html>

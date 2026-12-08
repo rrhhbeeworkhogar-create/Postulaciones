@@ -93,9 +93,9 @@
     $('app').classList.remove('hidden');
   }
   async function cargar() {
-    var r = await db.from('trabajadoras').select('*, perfiles(*), validaciones(*), documentos(*)').order('actualizado', { ascending: false });
+    var r = await db.from('trabajadoras').select('*, perfiles(*), validaciones(*), documentos(*), refs:referencias(*)').order('actualizado', { ascending: false });
     if (r.error) { $('lista').textContent = 'No se pudo cargar la lista.'; return; }
-    TODOS = r.data.map(function (t) { t.p = uno(t.perfiles); t.v = uno(t.validaciones); t.docs = t.documentos || []; if (!t.v.estado) t.v.estado = 'borrador'; return t; });
+    TODOS = r.data.map(function (t) { t.p = uno(t.perfiles); t.v = uno(t.validaciones); t.docs = t.documentos || []; t.refs = t.refs || []; if (!t.v.estado) t.v.estado = 'borrador'; return t; });
     pintarFiltros(); pintarLista();
     if (actual) { var t = TODOS.filter(function (x) { return x.id === actual; })[0]; if (t) pintarDetalle(t); }
   }
@@ -159,7 +159,7 @@
     b1.appendChild(el('p', { 'class': 'parrafo' }, t.sobre_mi || 'Sin cargar'));
     if (t.experiencia) b1.appendChild(el('p', { 'class': 'parrafo hint' }, t.experiencia));
 
-    var b2 = bloque(c, 'Referencias');
+    var b2 = bloque(c, 'Referencias que cargó a mano');
     if (!(t.referencias || []).length) b2.appendChild(el('p', { 'class': 'hint' }, 'Sin referencias cargadas.'));
     (t.referencias || []).forEach(function (r) {
       var p = el('p', { 'class': 'parrafo' });
@@ -167,6 +167,28 @@
       var w = wa(r.telefono);
       if (w) p.appendChild(el('a', { href: w, target: '_blank', rel: 'noopener' }, r.telefono)); else p.appendChild(document.createTextNode('sin celular'));
       b2.appendChild(p);
+    });
+
+    var br = bloque(c, 'Referencias recibidas por su enlace');
+    if (!t.refs.length) br.appendChild(el('p', { 'class': 'hint' }, 'Todavía no recibió referencias por su enlace.'));
+    t.refs.forEach(function (r) {
+      var fila = el('div', { 'class': 'doc' });
+      var info = el('div', { 'class': 'doc-info' });
+      info.appendChild(el('strong', {}, r.nombre + (r.barrio ? ' · ' + r.barrio : '')));
+      info.appendChild(el('span', { 'class': 'hint' }, [r.tareas, r.tiempo, r.volveria ? 'Volvería a contratar' : 'NO volvería a contratar', r.autoriza_publicar ? 'autoriza publicar' : 'no autoriza publicar'].filter(Boolean).join(' · ')));
+      if (r.comentario) info.appendChild(el('p', { 'class': 'parrafo' }, r.comentario));
+      fila.appendChild(info);
+      var acc = el('div', { 'class': 'doc-actions' });
+      acc.appendChild(el('span', { 'class': 'pill' + (r.estado === 'validada' ? ' ok' : r.estado === 'descartada' ? ' aviso' : '') }, r.estado === 'validada' ? 'Validada' : r.estado === 'descartada' ? 'Descartada' : 'Pendiente'));
+      var w = wa(r.telefono);
+      if (w) acc.appendChild(el('a', { 'class': 'btn sec sm', href: w + '?text=' + encodeURIComponent('Hola ' + r.nombre.split(' ')[0] + ', te escribo de BeeWork Hogar para confirmar la referencia que dejaste de ' + (t.p.nombre || '') + '.'), target: '_blank', rel: 'noopener' }, 'WhatsApp'));
+      var ok = el('button', { type: 'button', 'class': 'btn sm' }, 'Validar');
+      ok.addEventListener('click', function () { marcarRef(r, 'validada'); });
+      var no = el('button', { type: 'button', 'class': 'btn sec sm' }, 'Descartar');
+      no.addEventListener('click', function () { marcarRef(r, 'descartada'); });
+      acc.appendChild(ok); acc.appendChild(no);
+      fila.appendChild(acc);
+      br.appendChild(fila);
     });
 
     var b3 = bloque(c, 'Documentos');
@@ -233,6 +255,12 @@
   async function marcarDoc(d, estado, nota) {
     var r = await db.from('documentos').update({ estado: estado, nota: nota }).eq('id', d.id);
     if (r.error) return bw.msg($('msg-panel'), bw.errorTexto(r.error), 'err');
+    await cargar();
+  }
+  async function marcarRef(r, estado) {
+    var s = await db.auth.getSession();
+    var q = await db.from('referencias').update({ estado: estado, validado: new Date().toISOString(), validado_por: s.data.session.user.id }).eq('id', r.id);
+    if (q.error) return bw.msg($('msg-panel'), bw.errorTexto(q.error), 'err');
     await cargar();
   }
   async function guardarValidacion(t, estado) {
