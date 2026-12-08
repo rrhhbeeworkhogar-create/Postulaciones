@@ -48,6 +48,15 @@
           <div class="filtros" id="filtros"></div>
           <div class="lista" id="lista"></div>
         </div>
+        <div class="card" style="margin-top:22px">
+          <div class="card-head"><h2>Pases de familias</h2></div>
+          <div id="pases"></div>
+          <p class="msg" id="msg-pases" role="status" aria-live="polite"></p>
+        </div>
+        <div class="card" style="margin-top:22px">
+          <div class="card-head"><h2>Embajadoras: a pagar</h2></div>
+          <div id="embajadoras"></div>
+        </div>
       </aside>
       <div class="col-main">
         <section class="card" id="detalle"><p>Elegí un perfil de la lista.</p></section>
@@ -98,6 +107,53 @@
     TODOS = r.data.map(function (t) { t.p = uno(t.perfiles); t.v = uno(t.validaciones); t.docs = t.documentos || []; t.refs = t.refs || []; if (!t.v.estado) t.v.estado = 'borrador'; return t; });
     pintarFiltros(); pintarLista();
     if (actual) { var t = TODOS.filter(function (x) { return x.id === actual; })[0]; if (t) pintarDetalle(t); }
+    await pintarPases(); await pintarEmbajadoras();
+  }
+  async function pintarPases() {
+    var c = $('pases'); c.textContent = '';
+    var r = await db.from('pases').select('*, perfiles(*)').in('estado', ['pendiente', 'activo']).order('pedido_en', { ascending: false });
+    if (r.error) { c.appendChild(el('p', { 'class': 'hint' }, 'No se pudieron cargar los pases.')); return; }
+    if (!r.data.length) { c.appendChild(el('p', { 'class': 'hint' }, 'Todavía no hay pedidos de pase.')); return; }
+    r.data.forEach(function (x) {
+      var f = uno(x.perfiles), ped = x.pedido || {};
+      var vigente = x.estado === 'activo' && new Date(x.vence) > new Date();
+      var fila = el('div', { 'class': 'doc' });
+      var info = el('div', { 'class': 'doc-info' });
+      info.appendChild(el('strong', {}, ((f.nombre || '') + ' ' + (f.apellido || '')).trim() || 'Familia sin nombre'));
+      info.appendChild(el('span', { 'class': 'hint' }, [ped.perfil ? 'Interés: ' + ped.perfil : null, MOD[ped.modalidad], (ped.dias || []).map(function (d) { return DIA[d] || d; }).join(' '), x.codigo_embajadora ? 'Embajadora: ' + x.codigo_embajadora : null].filter(Boolean).join(' · ') || 'Sin detalle del pedido'));
+      fila.appendChild(info);
+      var acc = el('div', { 'class': 'doc-actions' });
+      acc.appendChild(el('span', { 'class': 'pill' + (vigente ? ' ok' : x.estado === 'pendiente' ? ' aviso' : '') }, vigente ? 'Activo hasta ' + new Date(x.vence).toLocaleDateString('es-AR') : x.estado === 'pendiente' ? 'Esperando pago' : 'Vencido'));
+      var w = wa(f.telefono);
+      if (w) acc.appendChild(el('a', { 'class': 'btn sec sm', target: '_blank', rel: 'noopener', href: w + '?text=' + encodeURIComponent('Hola ' + (f.nombre || '') + ', te escribo de BeeWork Hogar por tu pase.') }, 'WhatsApp'));
+      if (x.estado === 'pendiente') {
+        var b = el('button', { type: 'button', 'class': 'btn sm' }, 'Pago recibido: activar');
+        b.addEventListener('click', async function () {
+          b.disabled = true;
+          var s = await db.auth.getSession(), ahora = new Date(), vence = new Date(ahora.getTime() + 30 * 24 * 3600 * 1000);
+          var q = await db.from('pases').update({ estado: 'activo', activado: ahora.toISOString(), vence: vence.toISOString(), activado_por: s.data.session.user.id }).eq('id', x.id).eq('estado', 'pendiente');
+          if (q.error) { b.disabled = false; return bw.msg($('msg-pases'), bw.errorTexto(q.error), 'err'); }
+          await pintarPases(); await pintarEmbajadoras();
+        });
+        acc.appendChild(b);
+      }
+      fila.appendChild(acc); c.appendChild(fila);
+    });
+  }
+  async function pintarEmbajadoras() {
+    var c = $('embajadoras'); c.textContent = '';
+    var r = await db.rpc('liquidacion_embajadoras');
+    if (r.error || !(r.data || []).length) { c.appendChild(el('p', { 'class': 'hint' }, 'Todavía no hay nada para pagar.')); return; }
+    var total = {};
+    r.data.forEach(function (x) {
+      total[x.codigo] = (total[x.codigo] || 0) + x.monto;
+      var fila = el('div', { 'class': 'doc' });
+      var info = el('div', { 'class': 'doc-info' });
+      info.appendChild(el('strong', {}, x.codigo + ' · $' + x.monto.toLocaleString('es-AR')));
+      info.appendChild(el('span', { 'class': 'hint' }, x.concepto + ': ' + x.detalle.trim() + ' · ' + new Date(x.fecha).toLocaleDateString('es-AR')));
+      fila.appendChild(info); c.appendChild(fila);
+    });
+    c.appendChild(el('p', { 'class': 'parrafo', style: 'margin-top:10px;font-weight:600' }, 'Totales: ' + Object.keys(total).map(function (k) { return k + ' $' + total[k].toLocaleString('es-AR'); }).join(' · ')));
   }
   function pintarFiltros() {
     var c = $('filtros'); c.textContent = '';
