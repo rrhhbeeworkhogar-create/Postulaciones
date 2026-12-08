@@ -91,8 +91,8 @@
     </form>
 
     <div class="promo">
-      <p>Pago único por pedido: desde $15.000. El sueldo lo acordás directo con la persona.</p>
-      <a href="#precios">Ver precios y garantía</a>
+      <p>Registrarte y buscar es gratis. Armá tu pedido y mirá tu cotización al instante.</p>
+      <a href="#como">Cómo funciona</a>
     </div>
 
     <div class="res-head"><h2 id="cuenta" aria-live="polite">Buscando perfiles…</h2><p class="hint" style="margin:0">Podés pedir entrevista con hasta 3 perfiles por pedido.</p></div>
@@ -103,10 +103,10 @@
       <a class="btn" id="vacio-wa" target="_blank" rel="noopener" href="https://wa.me/543875488458">Escribinos por WhatsApp</a>
     </div>
 
-    <div class="pasos3" id="precios">
-      <div class="paso"><span aria-hidden="true">1</span><h3>Por única vez · $15.000</h3><p>Una limpieza a fondo, un evento, una noche. Si la persona no puede ir, te proponemos otra para la misma fecha.</p></div>
-      <div class="paso"><span aria-hidden="true">2</span><h3>Por hora semanal · $30.000</h3><p>La misma persona, los días que elijas. Hasta 3 cambios de perfil durante 2 meses sin pagar de nuevo.</p></div>
-      <div class="paso"><span aria-hidden="true">3</span><h3>Fija · $300.000</h3><p>$150.000 al arrancar y $150.000 a los 30 días, si la persona queda. Si no queda, buscamos otra sin costo.</p></div>
+    <div class="pasos3" id="como">
+      <div class="paso"><span aria-hidden="true">1</span><h3>Elegí hasta 3 perfiles</h3><p>Mirá sus sellos, su experiencia y la Visión BeeWork de cada persona.</p></div>
+      <div class="paso"><span aria-hidden="true">2</span><h3>Contanos qué necesitás</h3><p>Modalidad, días y horarios. Con eso ves tu cotización y la garantía que te corresponde.</p></div>
+      <div class="paso"><span aria-hidden="true">3</span><h3>Activá tu pedido</h3><p>Con un pago único se habilita el contacto y coordinamos la entrevista. El sueldo lo acordás directo con la persona.</p></div>
     </div>
   </div>
 </main>
@@ -118,10 +118,25 @@
     <div><h3>Sobre mí</h3><p id="d-sobre"></p></div>
     <div class="vision" id="d-vision-box"><b>VISIÓN BEEWORK</b><p id="d-vision" style="display:block;-webkit-line-clamp:unset"></p></div>
     <div><h3>Trabajo y disponibilidad</h3><p id="d-trabajo"></p></div>
-    <div class="precio"><h3>Le pagás a BeeWork Hogar, una sola vez</h3><strong id="d-fee"></strong><p id="d-fee-nota" style="font-size:14px"></p></div>
-    <p class="hint" style="margin:0">Su teléfono se habilita al activar el pedido. El sueldo lo acordás y lo pagás directo a la persona.</p>
+    <div class="precio">
+      <h3>Armá tu pedido</h3>
+      <div class="form-grid" style="margin-top:8px">
+        <label class="f">Modalidad<select id="p-mod"></select></label>
+        <label class="f">Horario<select id="p-fra"></select></label>
+      </div>
+      <p class="group-title">¿Qué días?</p>
+      <div class="chips" id="p-dias"></div>
+      <div class="row-actions"><button type="button" class="btn" id="p-cotizar">Ver mi cotización</button><p class="msg" id="p-msg" role="status" aria-live="polite"></p></div>
+    </div>
+    <div class="precio hidden" id="p-resultado">
+      <h3>Tu cotización · le pagás a BeeWork Hogar una sola vez</h3>
+      <strong id="d-fee"></strong>
+      <p id="d-fee-nota" style="font-size:14px"></p>
+      <p id="d-garantia" style="font-size:14px;margin-top:6px"></p>
+      <p class="hint">El teléfono se habilita al activar el pedido. El sueldo lo acordás y lo pagás directo a la persona.</p>
+      <div class="dlg-actions" style="margin-top:12px"><a class="btn" id="d-wa" target="_blank" rel="noopener">Pedir entrevista</a></div>
+    </div>
     <div class="dlg-actions">
-      <a class="btn" id="d-wa" target="_blank" rel="noopener">Pedir entrevista</a>
       <button type="button" class="btn sec" id="d-cerrar">Cerrar</button>
     </div>
   </div>
@@ -139,10 +154,11 @@
   var DIA = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
   var FRA = { manana: 'mañana', tarde: 'tarde', noche: 'noche' };
   var FEE = {
-    fija: ['$150.000', 'Para activar. Otros $150.000 a los 30 días, si la persona queda.'],
-    hora: ['$30.000', 'Pago único. La misma persona todas las semanas.'],
-    unica: ['$15.000', 'Pago único para activar el pedido.']
+    fija: ['$150.000', 'Para activar la búsqueda. Otros $150.000 a los 30 días, si la persona queda.', 'Garantía: durante los primeros 30 días, si la persona no queda, buscamos otra sin costo.'],
+    hora: ['$30.000', 'Pago único. La misma persona todas las semanas.', 'Garantía: durante 2 meses podés pedir hasta 3 cambios de perfil sin pagar de nuevo.'],
+    unica: ['$15.000', 'Pago único para activar el pedido.', 'Garantía: si la persona no puede ir, te proponemos otra para la misma fecha.']
   };
+  var DIAS = ['lun', 'mar', 'mie', 'jue', 'vie', 'sab', 'dom'], perfilAbierto = null;
   var WA = 'https://wa.me/543875488458?text=';
 
   function el(tag, attrs, texto) {
@@ -213,11 +229,38 @@
     $('d-vision-box').classList.toggle('hidden', !p.vision_beework);
     $('d-vision').textContent = p.vision_beework || '';
     $('d-trabajo').textContent = lista(p.roles, ROL) + '\n' + lista(p.modalidades, MOD) + '\n' + lista(p.dias, DIA) + ' · ' + lista(p.franjas, FRA);
-    $('d-fee').textContent = FEE[mod][0];
-    $('d-fee-nota').textContent = MOD[mod] + '. ' + FEE[mod][1];
-    $('d-wa').href = WA + encodeURIComponent('Hola, vi el perfil de ' + nombre(p) + ' en el buscador y quiero pedir una entrevista. Modalidad: ' + MOD[mod] + '.');
+    perfilAbierto = p;
+    var sm = $('p-mod'); sm.textContent = '';
+    (p.modalidades && p.modalidades.length ? p.modalidades : ['fija']).forEach(function (m) {
+      var o = el('option', { value: m }, MOD[m] || m); if (m === mod) o.selected = true; sm.appendChild(o);
+    });
+    var sf = $('p-fra'); sf.textContent = '';
+    (p.franjas && p.franjas.length ? p.franjas : ['manana', 'tarde']).forEach(function (f) {
+      var o = el('option', { value: f }, (FRA[f] || f).charAt(0).toUpperCase() + (FRA[f] || f).slice(1)); if (f === $('f-fra').value) o.selected = true; sf.appendChild(o);
+    });
+    var pd = $('p-dias'); pd.textContent = '';
+    DIAS.forEach(function (d) {
+      var puede = !(p.dias && p.dias.length) || p.dias.indexOf(d) >= 0;
+      var b = el('button', { type: 'button', 'class': 'chip', 'data-valor': d, 'aria-pressed': 'false' }, DIA[d]);
+      if (!puede) { b.disabled = true; b.style.opacity = '.45'; b.title = 'No disponible ese día'; }
+      b.addEventListener('click', function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); $('p-resultado').classList.add('hidden'); });
+      pd.appendChild(b);
+    });
+    $('p-resultado').classList.add('hidden'); bw.msg($('p-msg'), '');
     $('dlg').showModal();
   }
+  $('p-cotizar').addEventListener('click', function () {
+    var p = perfilAbierto, mod = $('p-mod').value, fra = $('p-fra').value;
+    var dias = Array.prototype.slice.call(document.querySelectorAll('#p-dias .chip[aria-pressed="true"]')).map(function (b) { return b.getAttribute('data-valor'); });
+    if (!dias.length) return bw.msg($('p-msg'), 'Marcá al menos un día para ver tu cotización.', 'err');
+    bw.msg($('p-msg'), '');
+    $('d-fee').textContent = FEE[mod][0];
+    $('d-fee-nota').textContent = MOD[mod] + '. ' + FEE[mod][1];
+    $('d-garantia').textContent = FEE[mod][2];
+    $('d-wa').href = WA + encodeURIComponent('Hola, vi el perfil de ' + nombre(p) + ' en el buscador y quiero pedir una entrevista. Modalidad: ' + MOD[mod] + '. Días: ' + lista(dias, DIA) + '. Horario: ' + (FRA[fra] || fra) + '.');
+    $('p-resultado').classList.remove('hidden');
+  });
+  ['p-mod', 'p-fra'].forEach(function (id) { $(id).addEventListener('change', function () { $('p-resultado').classList.add('hidden'); }); });
   $('d-cerrar').addEventListener('click', function () { $('dlg').close(); });
   $('dlg').addEventListener('click', function (ev) { if (ev.target === this) this.close(); });
   ['f-rol', 'f-mod', 'f-fra'].forEach(function (id) { $(id).addEventListener('change', pintar); });
