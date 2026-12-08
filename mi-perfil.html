@@ -166,6 +166,8 @@
     if (!s.data.session) { location.replace(bw.base + 'cuenta.html?ingresar'); return; }
     uid = s.data.session.user.id;
     $('quien').textContent = s.data.session.user.email;
+    var eq = await db.rpc('reclamar_equipo');
+    if (eq.data === true) { location.replace(bw.base + 'equipo.html'); return; }
     try {
       var p = await db.from('perfiles').select('*').eq('id', uid).maybeSingle();
       if (p.error) throw p.error;
