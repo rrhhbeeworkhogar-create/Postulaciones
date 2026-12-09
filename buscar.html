@@ -194,7 +194,7 @@
     if (p.sello_antecedentes) cont.appendChild(el('span', { 'class': 'pill' }, 'Antecedentes revisados'));
     if (p.referencias_validadas > 0) cont.appendChild(el('span', { 'class': 'pill ok' }, p.referencias_validadas === 1 ? '1 referencia validada' : p.referencias_validadas + ' referencias validadas'));
     else if (p.sello_referencias) cont.appendChild(el('span', { 'class': 'pill' }, 'Referencias verificadas'));
-    if (p.recomendada) cont.appendChild(el('span', { 'class': 'pill aviso' }, 'Recomendada por una embajadora'));
+    if (p.recomendada) cont.appendChild(el('span', { 'class': 'pill aviso' }, p.recomendada_por ? 'Recomendada por ' + p.recomendada_por + ', embajadora' : 'Recomendada por una embajadora'));
   }
   var PASOS = [
     ['Documentación', function (p) { return true; }],

@@ -54,6 +54,11 @@
           <p class="msg" id="msg-pases" role="status" aria-live="polite"></p>
         </div>
         <div class="card" style="margin-top:22px">
+          <div class="card-head"><h2>Programa de embajadoras</h2><span class="pill" id="emb-cupo"></span></div>
+          <div id="emb-lista"></div>
+          <p class="msg" id="msg-emb" role="status" aria-live="polite"></p>
+        </div>
+        <div class="card" style="margin-top:22px">
           <div class="card-head"><h2>Embajadoras: a pagar</h2></div>
           <div id="embajadoras"></div>
         </div>
@@ -107,7 +112,7 @@
     TODOS = r.data.map(function (t) { t.p = uno(t.perfiles); t.v = uno(t.validaciones); t.docs = t.documentos || []; t.refs = t.refs || []; if (!t.v.estado) t.v.estado = 'borrador'; return t; });
     pintarFiltros(); pintarLista();
     if (actual) { var t = TODOS.filter(function (x) { return x.id === actual; })[0]; if (t) pintarDetalle(t); }
-    await pintarPases(); await pintarEmbajadoras();
+    await pintarPases(); await pintarPrograma(); await pintarEmbajadoras();
   }
   async function pintarPases() {
     var c = $('pases'); c.textContent = '';
@@ -148,6 +153,65 @@
         });
         acc.appendChild(g);
       }
+      fila.appendChild(acc); c.appendChild(fila);
+    });
+  }
+  async function pintarPrograma() {
+    var c = $('emb-lista'); c.textContent = '';
+    var r = await db.rpc('equipo_embajadoras');
+    if (r.error) { c.appendChild(el('p', { 'class': 'hint' }, 'No se pudo cargar la lista.')); return; }
+    var L = r.data || [], NOM = { postulada: 'Para evaluar', espera: 'En lista de espera', aprobada: 'Activa', pausada: 'En pausa', rechazada: 'Rechazada', baja: 'Baja' };
+    $('emb-cupo').textContent = L.filter(function (x) { return x.estado === 'aprobada'; }).length + ' de 30 lugares';
+    if (!L.length) { c.appendChild(el('p', { 'class': 'hint' }, 'Todavía no hay postulaciones.')); return; }
+    L.forEach(function (x) {
+      var fila = el('div', { 'class': 'doc' });
+      var info = el('div', { 'class': 'doc-info' });
+      info.appendChild(el('strong', {}, x.nombre + ' ' + x.apellido + (x.codigo ? ' · ' + x.codigo : '')));
+      info.appendChild(el('span', { 'class': 'hint' }, [NOM[x.estado], x.localidad + (x.barrio ? ', ' + x.barrio : ''), x.ocupacion, 'DNI ' + x.dni, x.estado === 'aprobada' ? x.puntos + ' puntos, nivel ' + x.nivel + ', ' + x.recomendadas + ' recomendadas' : null, x.estado === 'aprobada' ? (x.ultima ? 'última actividad ' + new Date(x.ultima).toLocaleDateString('es-AR') : 'sin actividad todavía') : null].filter(Boolean).join(' · ')));
+      if (x.llegada) info.appendChild(el('span', { 'class': 'hint', style: 'display:block;margin-top:4px' }, 'A quiénes llega: ' + x.llegada));
+      fila.appendChild(info);
+      var acc = el('div', { 'class': 'doc-actions' });
+      var w = wa(x.telefono);
+      if (w) acc.appendChild(el('a', { 'class': 'btn sec sm', target: '_blank', rel: 'noopener', href: w }, 'WhatsApp'));
+      if (x.antecedentes_path) {
+        var ba = el('button', { type: 'button', 'class': 'btn sec sm' }, 'Ver antecedentes');
+        ba.addEventListener('click', async function () {
+          var s = await db.storage.from('documentos').createSignedUrl(x.antecedentes_path, 120);
+          if (s.error) return bw.msg($('msg-emb'), 'No se pudo abrir el archivo.', 'err');
+          window.open(s.data.signedUrl, '_blank', 'noopener');
+        });
+        acc.appendChild(ba);
+      }
+      function accion(txt, acc_, clase) {
+        var b = el('button', { type: 'button', 'class': 'btn sm' + (clase ? ' ' + clase : '') }, txt);
+        b.addEventListener('click', async function () {
+          b.disabled = true;
+          var q = await db.rpc('gestionar_embajadora', { p_id: x.id, p_accion: acc_ });
+          var M = { cupo_lleno: 'El cupo de 30 está completo: quedó en lista de espera.', zona_llena: 'Ya hay 3 embajadoras activas en esa zona: quedó en lista de espera.' };
+          bw.msg($('msg-emb'), q.error ? bw.errorTexto(q.error) : (M[q.data] || 'Listo.'), q.error || M[q.data] ? 'err' : 'ok');
+          await pintarPrograma();
+        });
+        acc.appendChild(b);
+      }
+      function ajuste(txt, tipo, pregunta) {
+        var b = el('button', { type: 'button', 'class': 'btn sec sm' }, txt);
+        b.addEventListener('click', async function () {
+          var det = el('input', { type: 'text', placeholder: pregunta, 'aria-label': pregunta });
+          var ok = el('button', { type: 'button', 'class': 'btn sm' }, 'Guardar');
+          b.replaceWith(det, ok); det.focus();
+          ok.addEventListener('click', async function () {
+            if (det.value.trim().length < 3) return bw.msg($('msg-emb'), 'Escribí un detalle corto.', 'err');
+            ok.disabled = true;
+            var q = await db.rpc('emb_ajustar', { p_id: x.id, p_tipo: tipo, p_detalle: det.value.trim() });
+            bw.msg($('msg-emb'), q.error || q.data !== 'ok' ? 'No se pudo guardar.' : 'Guardado.', q.error || q.data !== 'ok' ? 'err' : 'ok');
+            await pintarPrograma(); await pintarEmbajadoras();
+          });
+        });
+        acc.appendChild(b);
+      }
+      if (x.estado === 'postulada' || x.estado === 'espera') { accion('Aprobar', 'aprobar'); accion('Rechazar', 'rechazar', 'sec'); }
+      if (x.estado === 'aprobada') { ajuste('Fija cerrada', 'fija', 'Familia de la búsqueda fija'); ajuste('Queja', 'queja', 'Qué pasó'); accion('Pausar', 'pausar', 'sec'); accion('Dar de baja', 'baja', 'sec'); }
+      if (x.estado === 'pausada') { accion('Reactivar', 'reactivar'); accion('Dar de baja', 'baja', 'sec'); }
       fila.appendChild(acc); c.appendChild(fila);
     });
   }

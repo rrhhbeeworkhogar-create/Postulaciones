@@ -92,7 +92,12 @@
 (function () {
   var $ = bw.$, db = bw.db, modo = 'crear';
   var esFamilia = /[?&]tipo=familia/.test(location.search);
-  var destino = bw.base + (esFamilia ? 'familia.html' : 'mi-perfil.html');
+  var esEmb = /[?&]tipo=embajadora/.test(location.search);
+  var destino = bw.base + (esEmb ? 'embajadora.html' : esFamilia ? 'familia.html' : 'mi-perfil.html');
+  if (esEmb) {
+    document.querySelector('.hero h1').textContent = 'Tu cuenta de embajadora';
+    document.querySelector('.hero p').textContent = 'Creá tu cuenta para postularte al programa. Los lugares son limitados.';
+  }
   if (esFamilia) {
     document.querySelector('.hero h1').textContent = 'Tu cuenta de familia';
     document.querySelector('.hero p').textContent = 'Creá tu cuenta gratis para pedir tu pase y ver el contacto de los perfiles que elegiste.';
@@ -124,7 +129,7 @@
     $('btn-acceso').disabled = true; bw.msg(m, 'Un momento…');
     try {
       if (modo === 'crear') {
-        var r = await db.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: destino, data: { tipo: esFamilia ? 'familia' : 'trabajadora' } } });
+        var r = await db.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: destino, data: { tipo: esEmb ? 'embajadora' : esFamilia ? 'familia' : 'trabajadora' } } });
         if (r.error) throw r.error;
         if (r.data.session) { location.href = destino; return; }
         if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) {

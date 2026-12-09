@@ -181,6 +181,8 @@
       var p = await db.from('perfiles').select('*').eq('id', uid).maybeSingle();
       if (p.error) throw p.error;
       var tipoAlta = (s.data.session.user.user_metadata || {}).tipo;
+      var em = await db.from('embajadoras').select('id').eq('id', uid).maybeSingle();
+      if ((em.data && em.data.id) || (!p.data && tipoAlta === 'embajadora')) { location.replace(bw.base + 'embajadora.html'); return; }
       if ((p.data && p.data.tipo === 'familia') || (!p.data && tipoAlta === 'familia')) { location.replace(bw.base + 'familia.html'); return; }
       if (!p.data) {
         var np = await db.from('perfiles').insert({ id: uid, tipo: 'trabajadora' }).select().single();
