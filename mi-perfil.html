@@ -89,6 +89,16 @@
             <label class="f" style="max-width:260px">Años de experiencia<input type="number" id="anios_experiencia" min="0" max="70" inputmode="numeric"></label>
             <label class="f">Experiencia <small>Dónde trabajaste y qué tareas hacías. Opcional.</small><textarea id="experiencia" maxlength="1500"></textarea></label>
           </div>
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)">
+            <img id="foto-prev" alt="Tu foto de perfil" class="hidden" style="width:88px;height:88px;border-radius:50%;object-fit:cover">
+            <div style="flex:1 1 240px">
+              <strong>Tu foto <small>(opcional)</small></strong>
+              <p class="hint">Una foto de frente, sola y con buena luz. Las familias confían más en un perfil con foto.</p>
+              <label class="check"><input type="checkbox" id="foto-ok"><span>Autorizo a mostrar mi foto en mi perfil público.</span></label>
+              <div class="doc-actions" style="margin-top:10px"><input type="file" id="foto-file" accept="image/jpeg,image/png,image/webp" aria-label="Elegir foto"><button type="button" class="btn sec sm hidden" id="foto-quitar">Quitar foto</button></div>
+              <p class="msg" id="msg-foto" role="status" aria-live="polite"></p>
+            </div>
+          </div>
           <div class="row-actions"><button type="button" class="btn" data-guardar="presentacion">Guardar</button><p class="msg" id="msg-presentacion" role="status" aria-live="polite"></p></div>
         </section>
 
@@ -148,6 +158,53 @@
 (function () {
   var $ = bw.$, db = bw.db, uid = null;
   var P = {}, T = {}, V = {}, DOCS = [], REFS = [], tipoSubiendo = null;
+  function pintarFoto() {
+    var hay = !!(T.foto_path && T.foto_ok && /^[0-9a-f-]{36}\/foto-\d+\.jpg$/.test(T.foto_path));
+    $('foto-prev').classList.toggle('hidden', !hay);
+    if (hay) $('foto-prev').src = db.storage.from('fotos').getPublicUrl(T.foto_path).data.publicUrl;
+    $('foto-quitar').classList.toggle('hidden', !T.foto_path);
+    if (T.foto_ok) $('foto-ok').checked = true;
+  }
+  function achicar(file) {
+    return new Promise(function (ok, mal) {
+      var im = new Image(), u = URL.createObjectURL(file);
+      im.onload = function () {
+        var k = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b ? ok(b) : mal(new Error('imagen')); }, 'image/jpeg', 0.85);
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); mal(new Error('imagen')); };
+      im.src = u;
+    });
+  }
+  setTimeout(function () {
+    $('foto-file').addEventListener('change', async function () {
+      var inp = this, f = inp.files[0], m = $('msg-foto');
+      if (!f) return;
+      if (!$('foto-ok').checked) { inp.value = ''; return bw.msg(m, 'Primero tildá la autorización para mostrar tu foto.', 'err'); }
+      bw.msg(m, 'Subiendo…');
+      try {
+        var blob = await achicar(f), path = uid + '/foto-' + Date.now() + '.jpg', viejo = T.foto_path;
+        var up = await db.storage.from('fotos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+        if (up.error) throw up.error;
+        var q = await db.from('trabajadoras').update({ foto_path: path, foto_ok: true }).eq('id', uid);
+        if (q.error) throw q.error;
+        T.foto_path = path; T.foto_ok = true;
+        if (viejo) db.storage.from('fotos').remove([viejo]);
+        pintarFoto(); bw.msg(m, 'Foto guardada.', 'ok');
+      } catch (e) { bw.msg(m, 'No se pudo subir la foto. Probá con otra imagen.', 'err'); }
+      inp.value = '';
+    });
+    $('foto-quitar').addEventListener('click', async function () {
+      var viejo = T.foto_path, m = $('msg-foto');
+      var q = await db.from('trabajadoras').update({ foto_path: null, foto_ok: false }).eq('id', uid);
+      if (q.error) return bw.msg(m, 'No se pudo quitar. Probá de nuevo.', 'err');
+      T.foto_path = null; T.foto_ok = false; $('foto-ok').checked = false;
+      if (viejo) db.storage.from('fotos').remove([viejo]);
+      pintarFoto(); bw.msg(m, 'Foto quitada.', 'ok');
+    });
+  }, 0);
 
   var OPC = {
     roles: [['casas', 'Personal de casas particulares'], ['ninera', 'Cuidado de niños'], ['mayores', 'Acompañante de adultos mayores']],
@@ -222,6 +279,7 @@
   function pintarFormularios() {
     CAMPOS_DATOS.forEach(function (c) { $(c).value = P[c] || ''; });
     ['sobre_mi', 'experiencia'].forEach(function (c) { $(c).value = T[c] || ''; });
+    pintarFoto();
     $('anios_experiencia').value = T.anios_experiencia == null ? '' : T.anios_experiencia;
     $('acepta_publicar').checked = !!T.acepta_publicar;
     var refs = T.referencias || [];

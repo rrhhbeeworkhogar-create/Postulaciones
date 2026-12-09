@@ -202,6 +202,12 @@
     ['Entrevista', function (p) { return !!p.sello_entrevista; }],
     ['Referencias', function (p) { return p.referencias_validadas > 0 || !!p.sello_referencias; }]
   ];
+  function avatar(e, p) {
+    var ok = p.foto && /^[0-9a-f-]{36}\/foto-\d+\.jpg$/.test(p.foto);
+    e.textContent = ok ? '' : (p.nombre || '?').charAt(0).toUpperCase();
+    e.style.backgroundImage = ok ? 'url("' + bw.db.storage.from('fotos').getPublicUrl(p.foto).data.publicUrl + '")' : '';
+    e.style.backgroundSize = 'cover'; e.style.backgroundPosition = 'center';
+  }
   function nivel(p) { return PASOS.filter(function (s) { return s[1](p); }).length; }
   function ruta(p) {
     var r = el('div', { 'class': 'ruta', role: 'img', 'aria-label': nivel(p) + ' de 4 verificaciones: ' + PASOS.map(function (s) { return s[0] + (s[1](p) ? ' hecho' : ' pendiente'); }).join(', ') });
@@ -234,7 +240,7 @@
     res.forEach(function (p) {
       var card = el('article', { 'class': 'pcard' });
       var top = el('div', { 'class': 'pcard-top' });
-      top.appendChild(el('span', { 'class': 'avatar', 'aria-hidden': 'true' }, (p.nombre || '?').charAt(0).toUpperCase()));
+      var av = el('span', { 'class': 'avatar', 'aria-hidden': 'true' }); avatar(av, p); top.appendChild(av);
       var td = el('div');
       td.appendChild(el('h3', {}, nombre(p)));
       td.appendChild(el('p', {}, zona(p)));
@@ -256,7 +262,7 @@
   function abrir(p) {
     var mod = $('f-mod').value;
     if (!mod || (p.modalidades || []).indexOf(mod) < 0) mod = (p.modalidades || [])[0] || 'fija';
-    $('d-avatar').textContent = (p.nombre || '?').charAt(0).toUpperCase();
+    avatar($('d-avatar'), p);
     $('d-nombre').textContent = nombre(p);
     $('d-sub').textContent = zona(p) + (p.anios_experiencia != null ? ' · ' + p.anios_experiencia + (p.anios_experiencia === 1 ? ' año' : ' años') + ' de experiencia' : '');
     sellos(p, $('d-sellos'));
