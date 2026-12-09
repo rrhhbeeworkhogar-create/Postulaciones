@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<title>Mi panel de embajadora — BeeWork Hogar</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="plataforma.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="BeeWork Hogar, inicio">
+      <svg viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polygon points="45,8 65,8 75,26 65,44 45,44 35,26" fill="#C1642F"/>
+        <polygon points="10,30 30,30 40,48 30,66 10,66 0,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="80,30 100,30 110,48 100,66 80,66 70,48" fill="none" stroke="#5C4A3A" stroke-width="4"/>
+        <polygon points="45,52 65,52 75,70 65,88 45,88 35,70" fill="#5C4A3A"/>
+      </svg>
+      <span class="brand-word"><span class="brand-be">BEEWORK</span><span class="brand-ho">HOGAR</span></span>
+    </a>
+    <nav class="topnav"><a href="beneficios.html">El programa</a><span id="quien"></span><button type="button" class="btn sec sm" id="salir">Salir</button></nav>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="wrap">
+    <h1 id="titulo">Programa de embajadoras</h1>
+    <p id="bajada">Recomendá a quien conocés de verdad. Tu nombre es tu aval.</p>
+  </div>
+</section>
+
+<main>
+  <div class="wrap">
+    <p class="card" id="cargando">Cargando…</p>
+
+    <!-- Postulación -->
+    <div class="card hidden" id="v-postular">
+      <div class="card-head"><h2>Postulate</h2></div>
+      <p class="parrafo">Los lugares son limitados. Completá tus datos y nuestro equipo te contacta para una charla corta antes de darte tu código.</p>
+      <form id="form-post" class="stack" novalidate>
+        <div class="form-grid">
+          <label class="f">Nombre<input type="text" id="e-nombre" autocomplete="given-name" required></label>
+          <label class="f">Apellido<input type="text" id="e-apellido" autocomplete="family-name" required></label>
+          <label class="f">Teléfono (WhatsApp)<input type="tel" id="e-telefono" autocomplete="tel" inputmode="tel" required></label>
+          <label class="f">DNI<input type="text" id="e-dni" inputmode="numeric" required></label>
+          <label class="f">Localidad<input type="text" id="e-localidad" placeholder="Ej.: Salta Capital" required></label>
+          <label class="f">Barrio o zona<input type="text" id="e-barrio" placeholder="Ej.: Tres Cerritos"></label>
+          <label class="f">¿A qué te dedicás?<input type="text" id="e-ocupacion" placeholder="Ej.: docente, enfermera, comerciante"></label>
+        </div>
+        <label class="f">¿A quiénes podés recomendar? <small>Contanos de dónde conocés a familias o a personas que trabajan en casas.</small>
+          <textarea id="e-llegada" rows="3" required></textarea>
+        </label>
+        <label class="f">Certificado de antecedentes <small>PDF, JPG o PNG de hasta 10 MB. Lo ve solo nuestro equipo.</small>
+          <input type="file" id="e-ante" accept="application/pdf,image/jpeg,image/png" required>
+        </label>
+        <label class="check"><input type="checkbox" id="e-codigo">
+          <span>Acepto el código de conducta: recomiendo solo a quien conozco, no le cobro a nadie por recomendarla y no me recomiendo a mí misma.</span>
+        </label>
+        <button type="submit" class="btn" id="btn-post">Enviar mi postulación</button>
+        <p class="msg" id="msg-post" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <!-- Estados sin panel -->
+    <div class="card hidden" id="v-estado">
+      <div class="card-head"><h2 id="est-titulo"></h2></div>
+      <p class="parrafo" id="est-texto"></p>
+      <a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/543875488458?text=Hola%2C%20consulto%20por%20mi%20postulaci%C3%B3n%20al%20programa%20de%20embajadoras.">Escribinos por WhatsApp</a>
+    </div>
+
+    <!-- Panel -->
+    <div class="hidden" id="v-panel">
+      <div class="card">
+        <div class="card-head"><h2>Tu nivel: <span id="p-nivel"></span></h2><span class="pill ok" id="p-puntos"></span></div>
+        <div class="bar" id="p-barra-box" role="img" aria-label=""><div id="p-barra"></div></div>
+        <p class="hint" id="p-sig"></p>
+        <div class="form-grid" style="margin-top:14px">
+          <div class="aviso ok"><strong id="p-pf"></strong><br>del primer pase de cada familia que traés</div>
+          <div class="aviso ok"><strong id="p-pp"></strong><br>del pase, cuando contactan a un perfil que recomendaste</div>
+          <div class="aviso ok"><strong id="p-px"></strong><br>de cada búsqueda fija que se cierra por vos</div>
+        </div>
+        <p class="parrafo" style="margin-top:14px"><strong>Llevás ganado: <span id="p-ganado"></span></strong> · Familias con pase: <span id="p-familias"></span> · Recomendaciones este mes: <span id="p-mes"></span></p>
+      </div>
+
+      <div class="card" style="margin-top:22px">
+        <div class="card-head"><h2>Tus enlaces</h2><span class="pill" id="p-codigo"></span></div>
+        <p class="hint">Quien entra por tu enlace queda asociado a vos. Compartilo solo con gente que conocés.</p>
+        <div class="doc"><div class="doc-info"><strong>Para una familia que busca ayuda</strong><span class="hint" id="l-fam"></span></div>
+          <div class="doc-actions"><button type="button" class="btn sec sm" data-copiar="l-fam">Copiar</button><a class="btn sm" id="w-fam" target="_blank" rel="noopener">WhatsApp</a></div></div>
+        <div class="doc"><div class="doc-info"><strong>Para una persona que busca trabajo</strong><span class="hint" id="l-tra"></span></div>
+          <div class="doc-actions"><button type="button" class="btn sec sm" data-copiar="l-tra">Copiar</button><a class="btn sm" id="w-tra" target="_blank" rel="noopener">WhatsApp</a></div></div>
+      </div>
+
+      <div class="card" style="margin-top:22px">
+        <div class="card-head"><h2>Personas que se registraron con tu enlace</h2></div>
+        <p class="hint">Para que la recomendación cuente, contanos de dónde la conocés. Sin eso no suma puntos ni aparece el sello en su perfil.</p>
+        <div id="p-pend"></div>
+        <p class="msg" id="msg-rec" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="card" style="margin-top:22px">
+        <div class="card-head"><h2>Tus recomendadas</h2></div>
+        <div id="p-rec"></div>
+      </div>
+
+      <div class="card" style="margin-top:22px">
+        <div class="card-head"><h2>Cómo se suman puntos</h2></div>
+        <p class="parrafo">Tu recomendada publica su perfil: +10 · Completa toda la verificación: +10 · Recibe su primer contacto: +20 · Una familia tuya paga su primer pase: +30 · Se cierra una búsqueda fija tuya: +100 · Tu recomendada no pasa la revisión: −10 · Queja comprobada: −30.</p>
+        <p class="hint">Con 100 puntos pasás a Destacada y con 300 a Referente. Si pasan 90 días sin recomendaciones válidas, tu lugar puede pasar a la lista de espera.</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>Un servicio de BeeWork SRL · <a href="aviso-legal.html">Aviso legal</a> · ¿Dudas? <a href="https://wa.me/543875488458">387 5488458</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="plataforma.js"></script>
+<script>
+(function () {
+  var $ = bw.$, db = bw.db, uid = null;
+  var NIVEL = { inicial: 'Inicial', destacada: 'Destacada', referente: 'Referente' };
+  var EST = { borrador: 'Armando su perfil', en_revision: 'En revisión', correccion: 'Corrigiendo datos', publicado: 'Publicada', pausado: 'En pausa', no_avanza: 'No pasó la revisión' };
+  function el(tag, attrs, texto) { var e = document.createElement(tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (texto != null) e.textContent = texto; return e; }
+  function ver(id) { ['cargando', 'v-postular', 'v-estado', 'v-panel'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); }
+  function plata(n) { return '$' + Number(n || 0).toLocaleString('es-AR'); }
+
+  async function iniciar() {
+    var s = await db.auth.getSession();
+    if (!s.data.session) { location.replace(bw.base + 'cuenta.html?tipo=embajadora'); return; }
+    uid = s.data.session.user.id;
+    $('quien').textContent = s.data.session.user.email;
+    await pintar();
+  }
+
+  async function pintar() {
+    var r = await db.rpc('mi_embajada');
+    if (r.error) { $('cargando').textContent = 'No se pudo cargar. Probá de nuevo en un momento.'; return; }
+    var d = r.data;
+    if (!d) { ver('v-postular'); return; }
+    if (d.estado !== 'aprobada') {
+      var T = {
+        postulada: ['Recibimos tu postulación', 'Nuestro equipo la está evaluando. Te vamos a escribir por WhatsApp para una charla corta.'],
+        espera: ['Estás en lista de espera', 'Tu perfil nos interesa, pero el cupo de tu zona está completo. Te avisamos apenas se libere un lugar.'],
+        pausada: ['Tu lugar está en pausa', 'Pasó un tiempo sin recomendaciones o hay algo para revisar. Escribinos y lo vemos.'],
+        rechazada: ['Por ahora no podemos sumarte', 'Gracias por postularte. En esta etapa no avanzamos con tu perfil.'],
+        baja: ['Tu participación terminó', 'Tu código ya no está activo.']
+      }[d.estado] || ['Tu postulación', ''];
+      $('est-titulo').textContent = T[0]; $('est-texto').textContent = T[1]; ver('v-estado'); return;
+    }
+    $('titulo').textContent = 'Hola, ' + (d.nombre || '');
+    $('p-nivel').textContent = NIVEL[d.nivel] || d.nivel;
+    $('p-puntos').textContent = d.puntos + ' puntos';
+    var tope = d.nivel === 'inicial' ? 100 : d.nivel === 'destacada' ? 300 : null;
+    $('p-barra').style.width = (tope ? Math.max(0, Math.min(100, Math.round(d.puntos / tope * 100))) : 100) + '%';
+    $('p-barra-box').setAttribute('aria-label', d.puntos + ' puntos');
+    $('p-sig').textContent = tope ? 'Te faltan ' + Math.max(0, tope - d.puntos) + ' puntos para el nivel ' + (d.nivel === 'inicial' ? 'Destacada' : 'Referente') + '.' : 'Estás en el nivel más alto.';
+    $('p-pf').textContent = d.pct_familia + ' %'; $('p-pp').textContent = d.pct_perfil + ' %'; $('p-px').textContent = d.pct_fija + ' %';
+    $('p-ganado').textContent = plata(d.ganado); $('p-familias').textContent = d.familias;
+    $('p-mes').textContent = d.usadas_mes + ' de ' + d.cupo_mes;
+    $('p-codigo').textContent = 'Código ' + d.codigo;
+    var lf = bw.base + 'inicio.html?ref=' + d.codigo, lt = bw.base + 'trabajar.html?ref=' + d.codigo;
+    $('l-fam').textContent = lf; $('l-tra').textContent = lt;
+    $('w-fam').href = 'https://wa.me/?text=' + encodeURIComponent('Te paso BeeWork Hogar, para encontrar personal de confianza para tu casa: ' + lf);
+    $('w-tra').href = 'https://wa.me/?text=' + encodeURIComponent('Te recomiendo que armes tu perfil en BeeWork Hogar, es gratis: ' + lt);
+
+    var pc = $('p-pend'); pc.textContent = '';
+    if (!d.pendientes.length) pc.appendChild(el('p', { 'class': 'hint' }, 'Todavía no hay nadie esperando tu declaración.'));
+    d.pendientes.forEach(function (x) {
+      var caja = el('div', { 'class': 'doc' });
+      var info = el('div', { 'class': 'doc-info' });
+      info.appendChild(el('strong', {}, (x.nombre || 'Sin nombre todavía') + (x.inicial ? ' ' + x.inicial + '.' : '')));
+      var a = el('input', { type: 'text', placeholder: '¿De dónde la conocés? Ej.: trabajó en mi casa', 'aria-label': 'De dónde la conocés', style: 'margin-top:8px' });
+      var b = el('input', { type: 'text', placeholder: '¿Hace cuánto? Ej.: 3 años', 'aria-label': 'Hace cuánto', style: 'margin-top:8px' });
+      info.appendChild(a); info.appendChild(b); caja.appendChild(info);
+      var acc = el('div', { 'class': 'doc-actions' });
+      var bt = el('button', { type: 'button', 'class': 'btn sm' }, 'La recomiendo');
+      bt.addEventListener('click', async function () {
+        bt.disabled = true;
+        var q = await db.rpc('declarar_recomendacion', { p_trabajadora: x.id, p_conoce: a.value, p_hace: b.value });
+        bt.disabled = false;
+        var M = { datos: 'Contanos un poco más: de dónde la conocés y hace cuánto.', limite: 'Llegaste al máximo de recomendaciones de este mes.', no_activa: 'Tu código no está activo.', repetida: 'Esa persona ya tiene una recomendación.', no_encontrada: 'No encontramos a esa persona.' };
+        if (q.error || q.data !== 'ok') return bw.msg($('msg-rec'), M[q.data] || 'No se pudo guardar. Probá de nuevo.', 'err');
+        bw.msg($('msg-rec'), 'Recomendación guardada.', 'ok'); pintar();
+      });
+      acc.appendChild(bt); caja.appendChild(acc); pc.appendChild(caja);
+    });
+
+    var rc = $('p-rec'); rc.textContent = '';
+    if (!d.recomendadas.length) rc.appendChild(el('p', { 'class': 'hint' }, 'Acá vas a ver cómo avanza cada persona que recomendaste.'));
+    d.recomendadas.forEach(function (x) {
+      var fila = el('div', { 'class': 'doc' });
+      var info = el('div', { 'class': 'doc-info' });
+      info.appendChild(el('strong', {}, (x.nombre || '') + (x.inicial ? ' ' + x.inicial + '.' : '')));
+      info.appendChild(el('span', { 'class': 'hint' }, EST[x.estado] || x.estado));
+      fila.appendChild(info);
+      if (x.contactada) { var acc = el('div', { 'class': 'doc-actions' }); acc.appendChild(el('span', { 'class': 'pill ok' }, 'Ya la contactaron')); fila.appendChild(acc); }
+      rc.appendChild(fila);
+    });
+    ver('v-panel');
+  }
+
+  $('form-post').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var m = $('msg-post'), f = $('e-ante').files[0];
+    if (!$('e-codigo').checked) return bw.msg(m, 'Para postularte tenés que aceptar el código de conducta.', 'err');
+    if (!f) return bw.msg(m, 'Falta subir el certificado de antecedentes.', 'err');
+    if (f.size > 10 * 1024 * 1024) return bw.msg(m, 'El archivo pesa más de 10 MB. Probá con una foto más liviana.', 'err');
+    if (['application/pdf', 'image/jpeg', 'image/png'].indexOf(f.type) < 0) return bw.msg(m, 'El archivo tiene que ser PDF, JPG o PNG.', 'err');
+    $('btn-post').disabled = true; bw.msg(m, 'Enviando…');
+    try {
+      var ext = f.type === 'application/pdf' ? 'pdf' : f.type === 'image/png' ? 'png' : 'jpg';
+      var path = uid + '/emb-antecedentes-' + Date.now() + '.' + ext;
+      var up = await db.storage.from('documentos').upload(path, f, { contentType: f.type, upsert: false });
+      if (up.error) throw up.error;
+      var q = await db.rpc('postular_embajadora', { p_nombre: $('e-nombre').value, p_apellido: $('e-apellido').value, p_telefono: $('e-telefono').value, p_dni: $('e-dni').value, p_localidad: $('e-localidad').value, p_barrio: $('e-barrio').value, p_ocupacion: $('e-ocupacion').value, p_llegada: $('e-llegada').value, p_antecedentes: path });
+      if (q.error) throw q.error;
+      var M = { datos: 'Revisá los datos: faltan campos o alguno está incompleto.', tiene_perfil: 'Esta cuenta ya tiene un perfil para buscar trabajo. El programa es para quienes no ofrecen sus servicios en la plataforma.', ya_postulada: 'Ya tenías una postulación enviada.' };
+      if (q.data !== 'ok') { $('btn-post').disabled = false; return bw.msg(m, M[q.data] || 'No se pudo enviar. Probá de nuevo.', 'err'); }
+      await pintar();
+    } catch (e) { $('btn-post').disabled = false; bw.msg(m, bw.errorTexto(e), 'err'); }
+  });
+
+  document.querySelectorAll('[data-copiar]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = $(b.getAttribute('data-copiar')).textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = 'Copiado'; }, function () { b.textContent = 'Copialo a mano'; });
+    });
+  });
+  $('salir').addEventListener('click', async function () { await db.auth.signOut(); location.href = bw.base + 'beneficios.html'; });
+  iniciar();
+})();
+</script>
+</body>
+</html>
