@@ -284,6 +284,14 @@
     dato(dl, 'Horarios', nombres(t.franjas, FRA));
     dato(dl, 'Años de experiencia', t.anios_experiencia == null ? null : String(t.anios_experiencia));
     dato(dl, 'Código de embajadora', t.codigo_embajadora);
+    if (t.foto_path && /^[0-9a-f-]{36}\/foto-\d+\.jpg$/.test(t.foto_path)) {
+      dl.appendChild(el('dt', {}, 'Foto' + (t.foto_ok ? '' : ' (sin autorizar)')));
+      var fd = el('dd');
+      fd.appendChild(el('img', { src: db.storage.from('fotos').getPublicUrl(t.foto_path).data.publicUrl, alt: 'Foto del perfil', style: 'width:96px;height:96px;border-radius:12px;object-fit:cover;display:block;margin-bottom:8px' }));
+      var fq = el('button', { type: 'button', 'class': 'btn sec sm' }, 'Quitar foto');
+      fq.addEventListener('click', async function () { fq.disabled = true; await db.rpc('quitar_foto', { p_id: t.id }); await cargar(); });
+      fd.appendChild(fq); dl.appendChild(fd);
+    }
     var b0 = bloque(c, 'Datos'); b0.appendChild(dl);
 
     var b1 = bloque(c, 'Presentación');
