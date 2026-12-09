@@ -34,6 +34,7 @@
 
 <main>
   <div class="wrap">
+    <p class="aviso hidden" id="aviso-perfil" style="margin-bottom:16px">Esta cuenta es de embajadora. Para armar un perfil de trabajo primero tenés que dejar el programa: escribinos por WhatsApp y lo vemos.</p>
     <p class="card" id="cargando">Cargando…</p>
 
     <!-- Postulación -->
@@ -62,6 +63,17 @@
         <button type="submit" class="btn" id="btn-post">Enviar mi postulación</button>
         <p class="msg" id="msg-post" role="status" aria-live="polite"></p>
       </form>
+    </div>
+
+    <!-- La cuenta ya tiene un perfil de trabajo -->
+    <div class="card hidden" id="v-conflicto">
+      <div class="card-head"><h2 id="con-titulo"></h2></div>
+      <p class="parrafo" id="con-texto"></p>
+      <div class="doc-actions" style="margin-top:14px">
+        <button type="button" class="btn hidden" id="con-descartar">Descartar mi perfil de trabajo y postularme</button>
+        <a class="btn sec" href="mi-perfil.html">Volver a mi perfil de trabajo</a>
+      </div>
+      <p class="msg" id="msg-con" role="status" aria-live="polite"></p>
     </div>
 
     <!-- Estados sin panel -->
@@ -125,7 +137,7 @@
   var NIVEL = { inicial: 'Inicial', destacada: 'Destacada', referente: 'Referente' };
   var EST = { borrador: 'Armando su perfil', en_revision: 'En revisión', correccion: 'Corrigiendo datos', publicado: 'Publicada', pausado: 'En pausa', no_avanza: 'No pasó la revisión' };
   function el(tag, attrs, texto) { var e = document.createElement(tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); if (texto != null) e.textContent = texto; return e; }
-  function ver(id) { ['cargando', 'v-postular', 'v-estado', 'v-panel'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); }
+  function ver(id) { ['cargando', 'v-postular', 'v-conflicto', 'v-estado', 'v-panel'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); }); }
   function plata(n) { return '$' + Number(n || 0).toLocaleString('es-AR'); }
 
   async function iniciar() {
@@ -140,7 +152,17 @@
     var r = await db.rpc('mi_embajada');
     if (r.error) { $('cargando').textContent = 'No se pudo cargar. Probá de nuevo en un momento.'; return; }
     var d = r.data;
-    if (!d) { ver('v-postular'); return; }
+    if (!d) {
+      var es = await db.rpc('mis_espacios'), tr = es.data && es.data.trabajadora;
+      if (!tr) { ver('v-postular'); return; }
+      var borr = tr === 'borrador';
+      $('con-titulo').textContent = borr ? 'Esta cuenta tiene un perfil de trabajo sin terminar' : 'Esta cuenta ya ofrece sus servicios en la plataforma';
+      $('con-texto').textContent = borr
+        ? 'El programa de embajadoras es para quienes no ofrecen sus servicios acá. Tu perfil de trabajo todavía no fue enviado a revisión: si no lo vas a usar, podés descartarlo y postularte. Se borran los datos y los archivos que hayas cargado en ese perfil.'
+        : 'Tu perfil de trabajo ya fue enviado o está publicado, y el programa de embajadoras es para quienes no ofrecen sus servicios acá. Si querés postularte, hacelo con otra cuenta o escribinos por WhatsApp.';
+      $('con-descartar').classList.toggle('hidden', !borr);
+      ver('v-conflicto'); return;
+    }
     if (d.estado !== 'aprobada') {
       var T = {
         postulada: ['Recibimos tu postulación', 'Nuestro equipo la está evaluando. Te vamos a escribir por WhatsApp para una charla corta.'],
@@ -218,11 +240,28 @@
       if (up.error) throw up.error;
       var q = await db.rpc('postular_embajadora', { p_nombre: $('e-nombre').value, p_apellido: $('e-apellido').value, p_telefono: $('e-telefono').value, p_dni: $('e-dni').value, p_localidad: $('e-localidad').value, p_barrio: $('e-barrio').value, p_ocupacion: $('e-ocupacion').value, p_llegada: $('e-llegada').value, p_antecedentes: path });
       if (q.error) throw q.error;
-      var M = { datos: 'Revisá los datos: faltan campos o alguno está incompleto.', tiene_perfil: 'Esta cuenta ya tiene un perfil para buscar trabajo. El programa es para quienes no ofrecen sus servicios en la plataforma.', ya_postulada: 'Ya tenías una postulación enviada.' };
+      var M = { datos: 'Revisá los datos: faltan campos o alguno está incompleto.', tiene_perfil: 'Esta cuenta ya tiene un perfil para buscar trabajo. El programa es para quienes no ofrecen sus servicios en la plataforma.', ya_postulada: 'Ya tenías una postulación enviada.', tiene_borrador: 'Esta cuenta tiene un perfil de trabajo sin terminar. Recargá la página para ver cómo seguir.' };
       if (q.data !== 'ok') { $('btn-post').disabled = false; return bw.msg(m, M[q.data] || 'No se pudo enviar. Probá de nuevo.', 'err'); }
       await pintar();
     } catch (e) { $('btn-post').disabled = false; bw.msg(m, bw.errorTexto(e), 'err'); }
   });
+
+  var confirmado = false;
+  $('con-descartar').addEventListener('click', async function () {
+    var b = $('con-descartar'), m = $('msg-con');
+    if (!confirmado) { confirmado = true; b.textContent = 'Sí, descartarlo: no se puede deshacer'; return; }
+    b.disabled = true; bw.msg(m, 'Descartando…');
+    try {
+      var ds = await db.from('documentos').select('path').eq('trabajadora_id', uid);
+      var paths = (ds.data || []).map(function (x) { return x.path; }).filter(Boolean);
+      if (paths.length) await db.storage.from('documentos').remove(paths);
+      var q = await db.rpc('descartar_perfil_trabajo');
+      if (q.error) throw q.error;
+      if (q.data !== 'ok' && q.data !== 'sin_perfil') { b.disabled = false; return bw.msg(m, q.data === 'no_borrador' ? 'Ese perfil ya fue enviado a revisión y no se puede descartar desde acá.' : 'No se pudo descartar. Probá de nuevo.', 'err'); }
+      bw.msg(m, ''); await pintar();
+    } catch (e) { b.disabled = false; bw.msg(m, bw.errorTexto(e), 'err'); }
+  });
+  if (/[?&]desde=perfil/.test(location.search)) $('aviso-perfil').classList.remove('hidden');
 
   document.querySelectorAll('[data-copiar]').forEach(function (b) {
     b.addEventListener('click', function () {

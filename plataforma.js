@@ -38,3 +38,28 @@
   }
   if (document.body) poner(); else document.addEventListener('DOMContentLoaded', poner);
 })();
+
+/* Mis espacios: si la cuenta tiene más de un espacio, se muestran los accesos arriba */
+(function () {
+  async function poner() {
+    var nav = document.querySelector('.topnav');
+    if (!nav || !document.getElementById('salir')) return;
+    try {
+      var s = await bw.db.auth.getSession();
+      if (!s.data.session) return;
+      var r = await bw.db.rpc('mis_espacios');
+      if (r.error || !r.data) return;
+      var d = r.data, L = [];
+      if (d.trabajadora) L.push(['mi-perfil.html', 'Mi perfil de trabajo']);
+      if (d.familia) L.push(['familia.html', 'Mi cuenta de familia']);
+      if (d.embajadora) L.push(['embajadora.html', 'Embajadora']);
+      if (d.equipo) L.push(['equipo.html', 'Equipo']);
+      if (L.length < 2) return;
+      var aca = location.pathname.split('/').pop() || 'index.html';
+      L.filter(function (x) { return x[0] !== aca; }).reverse().forEach(function (x) {
+        var a = document.createElement('a'); a.href = x[0]; a.textContent = x[1]; nav.insertBefore(a, nav.firstChild);
+      });
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poner); else poner();
+})();
