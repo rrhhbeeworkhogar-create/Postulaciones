@@ -28,7 +28,7 @@
 <section class="hero">
   <div class="wrap">
     <h1>Tu cuenta en BeeWork Hogar</h1>
-    <p>Creá tu perfil gratis, cargá tu documentación una sola vez y dejá que las familias de Salta te encuentren.</p>
+    <p>Entrás con Google en un toque, sin formularios. Es gratis.</p>
   </div>
 </section>
 
@@ -36,17 +36,18 @@
   <div class="wrap">
     <div class="card auth">
       <div id="vista-acceso">
-        <div class="tabs" role="tablist">
-          <button type="button" role="tab" id="tab-crear" aria-selected="true">Crear cuenta</button>
-          <button type="button" role="tab" id="tab-ingresar" aria-selected="false">Ya tengo cuenta</button>
-        </div>
-        <button type="button" id="btn-google" class="btn sec full" style="gap:10px;">
-          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.600 1.200 9.100 3.600l6.800-6.800C35.800 2.400 30.300 0 24 0 14.600 0 6.500 5.400 2.600 13.200l7.900 6.100C12.400 13.600 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M46.500 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.700c-.6 3-2.300 5.500-4.800 7.200l7.600 5.900c4.400-4.100 7-10.100 7-17.600z"/><path fill="#FBBC05" d="M10.500 28.700c-.5-1.500-.8-3.100-.8-4.700s.3-3.200.8-4.700l-7.900-6.100C1 16.500 0 20.100 0 24s1 7.500 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.200-13.500-9.900l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg>
+        <button type="button" id="btn-google" class="btn full" style="gap:10px;">
+          <span style="background:#fff;border-radius:50%;padding:4px;display:inline-flex"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.600 1.200 9.100 3.600l6.800-6.800C35.800 2.400 30.300 0 24 0 14.600 0 6.500 5.400 2.600 13.200l7.900 6.100C12.400 13.600 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M46.500 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.700c-.6 3-2.300 5.500-4.800 7.200l7.600 5.900c4.400-4.100 7-10.100 7-17.600z"/><path fill="#FBBC05" d="M10.500 28.700c-.5-1.500-.8-3.100-.8-4.700s.3-3.200.8-4.700l-7.900-6.100C1 16.500 0 20.100 0 24s1 7.500 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.600-5.900c-2.100 1.400-4.900 2.300-8.300 2.300-6.300 0-11.600-4.200-13.500-9.900l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg></span>
           Continuar con Google
         </button>
         <p class="hint" style="text-align:center;margin:6px 0 2px;">Al continuar con Google aceptás el <a href="aviso-legal.html" target="_blank" rel="noopener">aviso legal</a> y el uso de tus datos en la plataforma.</p>
         <p class="msg" id="msg-google" role="status" aria-live="polite"></p>
-        <p class="hint" style="text-align:center;margin:10px 0;">o con tu mail</p>
+        <p class="aviso hidden" id="aviso-app">Estás dentro de Instagram o Facebook y ahí Google no deja entrar. Tocá los tres puntos y elegí "Abrir en el navegador", o usá tu mail acá abajo.</p>
+        <details id="con-mail" style="margin-top:14px"><summary style="cursor:pointer;text-align:center;font-size:14px;font-weight:600;padding:12px">No tengo Google, prefiero usar mi mail</summary>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" id="tab-crear" aria-selected="true">Crear cuenta</button>
+          <button type="button" role="tab" id="tab-ingresar" aria-selected="false">Ya tengo cuenta</button>
+        </div>
         <form id="form-acceso" class="stack" novalidate>
           <label class="f">Mail
             <input type="email" id="email" autocomplete="email" required>
@@ -62,6 +63,7 @@
           <p class="msg" id="msg" role="status" aria-live="polite"></p>
           <button type="button" class="btn sec sm hidden" id="btn-olvide">Olvidé mi contraseña</button>
         </form>
+        </details>
       </div>
 
       <div id="vista-mail" class="stack hidden">
@@ -175,6 +177,8 @@
     if (r.data.session && !recuperando) location.replace(destino);
   });
   if (/[?&]ingresar/.test(location.search)) ponerModo('ingresar');
+  /* Google bloquea el ingreso dentro de los navegadores de Instagram y Facebook */
+  if (/Instagram|FBAN|FBAV/.test(navigator.userAgent)) { $('aviso-app').classList.remove('hidden'); $('con-mail').open = true; }
 })();
 </script>
 </body>

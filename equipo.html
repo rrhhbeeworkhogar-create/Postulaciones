@@ -391,16 +391,26 @@
     c.appendChild(el('p', { 'class': 'msg', id: 'msg-panel', role: 'status', 'aria-live': 'polite', style: 'margin-top:10px' }));
   }
 
+  /* Recarga sin perder lo escrito y no guardado en la ficha abierta */
+  async function recargarSinPerder() {
+    var ids = SELLOS.map(function (s) { return s[0]; }), quien = actual, antes = {};
+    ids.forEach(function (i) { antes[i] = $(i).checked; });
+    var vision = $('vision').value, nota = $('nota').value;
+    await cargar();
+    if (actual !== quien || !$('vision')) return;
+    ids.forEach(function (i) { $(i).checked = antes[i]; });
+    $('vision').value = vision; $('nota').value = nota;
+  }
   async function marcarDoc(d, estado, nota) {
     var r = await db.from('documentos').update({ estado: estado, nota: nota }).eq('id', d.id);
     if (r.error) return bw.msg($('msg-panel'), bw.errorTexto(r.error), 'err');
-    await cargar();
+    await recargarSinPerder();
   }
   async function marcarRef(r, estado) {
     var s = await db.auth.getSession();
     var q = await db.from('referencias').update({ estado: estado, validado: new Date().toISOString(), validado_por: s.data.session.user.id }).eq('id', r.id);
     if (q.error) return bw.msg($('msg-panel'), bw.errorTexto(q.error), 'err');
-    await cargar();
+    await recargarSinPerder();
   }
   async function guardarValidacion(t, estado) {
     var m = $('msg-panel'), cambios = {};
