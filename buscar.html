@@ -77,7 +77,7 @@
 <section class="hero b">
   <div class="wrap">
     <h1>Encontrá a la persona indicada para tu casa</h1>
-    <p>Todos los perfiles tienen su documentación revisada por BeeWork Hogar, y cada uno muestra hasta dónde llegó su verificación: test, entrevista y referencias. Buscar es gratis.</p>
+    <p>Cada perfil muestra qué verificó BeeWork Hogar y qué está pendiente: documentación, test, entrevista y referencias. Vos elegís con qué nivel contratás. Buscar es gratis.</p>
   </div>
 </section>
 
@@ -112,7 +112,7 @@
     </div>
 
     <div class="pasos3" id="como">
-      <div class="paso"><span aria-hidden="true">1</span><h3>Buscá gratis</h3><p>Mirá qué verificamos, las referencias validadas y la Visión BeeWork de cada persona.</p></div>
+      <div class="paso"><span aria-hidden="true">1</span><h3>Buscá gratis</h3><p>Mirá qué verificamos y qué falta, las referencias validadas y la Visión BeeWork de cada persona.</p></div>
       <div class="paso"><span aria-hidden="true">2</span><h3>Contanos qué necesitás</h3><p>Modalidad, días y horarios. Con eso ves tu cotización y la garantía que te corresponde.</p></div>
       <div class="paso"><span aria-hidden="true">3</span><h3>Activá tu pase</h3><p>Se habilita el contacto y arreglás directo la entrevista. El sueldo lo acordás con la persona.</p></div>
     </div>
@@ -124,6 +124,7 @@
   <div class="dlg-body">
     <div class="sellos-fila" id="d-sellos"></div>
     <div id="d-ruta"></div>
+    <p class="aviso hidden" id="d-pend">Todavía no revisamos el CUIL ni los antecedentes de esta persona. Pedíselos antes de que empiece a trabajar en tu casa.</p>
     <p class="hint" style="margin:0">Cada perfil muestra hasta dónde llegó su verificación. Vos elegís con qué verificaciones te sentís cómoda o cómodo.</p>
     <div><h3>Sobre mí</h3><p id="d-sobre"></p></div>
     <div class="vision" id="d-vision-box"><b>VISIÓN BEEWORK</b><p id="d-vision" style="display:block;-webkit-line-clamp:unset"></p></div>
@@ -170,7 +171,7 @@
   var MOD = { fija: 'Fija', hora: 'Por hora semanal', unica: 'Por única vez' };
   var DIA = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
   var FRA = { manana: 'mañana', tarde: 'tarde', noche: 'noche' };
-  var PASE = ['$15.000', 'Pase de 30 días. Te habilita el contacto de hasta 5 perfiles validados. Si en 7 días no pudiste hablar con nadie, te lo extendemos 30 días más sin cargo.'];
+  var PASE = ['$15.000', 'Pase de 30 días. Te habilita el contacto de hasta 5 perfiles. Si en 7 días no pudiste hablar con nadie, te lo extendemos 30 días más sin cargo.'];
   var EXTRA = {
     fija: '¿Preferís que la busquemos nosotros? Tenemos un servicio adicional de búsqueda fija, con 30 días de garantía. Pedilo en el mismo mensaje.',
     hora: 'Con el pase coordinás directo los días y horarios con la persona.',
@@ -188,16 +189,18 @@
   function lista(arr, mapa) { return (arr || []).map(function (v) { return mapa[v] || v; }).join(', '); }
   function nombre(p) { return (p.nombre || 'Perfil') + (p.inicial ? ' ' + p.inicial + '.' : ''); }
   function zona(p) { return [p.localidad, p.barrio].filter(Boolean).join(' · ') || 'Salta'; }
+  function docsOk(p) { return !!(p.sello_cuil && p.sello_antecedentes); }
   function sellos(p, cont) {
     cont.textContent = '';
-    cont.appendChild(el('span', { 'class': 'pill ok' }, nivel(p) === 4 ? 'Verificación completa' : nivel(p) + ' de 4 verificaciones'));
+    cont.appendChild(el('span', { 'class': nivel(p) ? 'pill ok' : 'pill aviso' }, nivel(p) === 4 ? 'Verificación completa' : nivel(p) ? nivel(p) + ' de 4 verificaciones' : 'Sin verificar todavía'));
+    if (!docsOk(p)) cont.appendChild(el('span', { 'class': 'pill aviso' }, 'Documentación pendiente'));
     if (p.sello_antecedentes) cont.appendChild(el('span', { 'class': 'pill' }, 'Antecedentes revisados'));
     if (p.referencias_validadas > 0) cont.appendChild(el('span', { 'class': 'pill ok' }, p.referencias_validadas === 1 ? '1 referencia validada' : p.referencias_validadas + ' referencias validadas'));
     else if (p.sello_referencias) cont.appendChild(el('span', { 'class': 'pill' }, 'Referencias verificadas'));
     if (p.recomendada) cont.appendChild(el('span', { 'class': 'pill aviso' }, p.recomendada_por ? 'Recomendada por ' + p.recomendada_por + ', embajadora' : 'Recomendada por una embajadora'));
   }
   var PASOS = [
-    ['Documentación', function (p) { return true; }],
+    ['Documentación', docsOk],
     ['Test', function (p) { return !!p.sello_test; }],
     ['Entrevista', function (p) { return !!p.sello_entrevista; }],
     ['Referencias', function (p) { return p.referencias_validadas > 0 || !!p.sello_referencias; }]
@@ -265,7 +268,7 @@
     avatar($('d-avatar'), p);
     $('d-nombre').textContent = nombre(p);
     $('d-sub').textContent = zona(p) + (p.anios_experiencia != null ? ' · ' + p.anios_experiencia + (p.anios_experiencia === 1 ? ' año' : ' años') + ' de experiencia' : '');
-    sellos(p, $('d-sellos'));
+    sellos(p, $('d-sellos')); $('d-pend').classList.toggle('hidden', docsOk(p));
     $('d-ruta').textContent = ''; $('d-ruta').appendChild(ruta(p));
     $('d-sobre').textContent = p.sobre_mi || '';
     $('d-vision-box').classList.toggle('hidden', !p.vision_beework);
@@ -351,10 +354,10 @@
   (function () { var q = new URLSearchParams(location.search), r = q.get('rol'), z = q.get('zona'); if (r && ROL[r]) $('f-rol').value = r; if (z) $('f-zona').value = z.slice(0, 40); })();
   var DEMO = /[?&]demo/.test(location.search);
   var EJEMPLOS = [
-    { id: 'demo-1', nombre: 'Marta', inicial: 'R', localidad: 'Salta Capital', barrio: 'Tres Cerritos', roles: ['casas'], modalidades: ['fija', 'hora'], dias: ['lun', 'mar', 'mie', 'jue', 'vie'], franjas: ['manana', 'tarde'], sobre_mi: 'Trabajo en casas de familia desde hace ocho años. Me ocupo de la limpieza general, el lavado, el planchado y la cocina de todos los días.', anios_experiencia: 8, sello_antecedentes: true, sello_test: true, sello_entrevista: true, vision_beework: 'Ordenada y constante. Trabajó seis años en la misma casa. Ideal para una familia con rutinas definidas que busca a alguien estable.', recomendada: true, referencias_validadas: 3, referencias: [{ nombre: 'Laura', barrio: 'Tres Cerritos', tiempo: 'Más de 3 años', comentario: 'Muy prolija y de total confianza. La volvería a contratar sin dudar.' }, { nombre: 'Cecilia', barrio: 'San Lorenzo', tiempo: 'Entre 1 y 3 años', comentario: 'Responsable y muy cuidadosa con las cosas de la casa.' }] },
-    { id: 'demo-2', nombre: 'Rosa', inicial: 'M', localidad: 'Cerrillos', barrio: '', roles: ['ninera', 'casas'], modalidades: ['hora', 'unica'], dias: ['lun', 'mie', 'vie', 'sab'], franjas: ['tarde', 'noche'], sobre_mi: 'Cuidé niños de todas las edades durante doce años. Me gusta jugar con ellos y ayudarlos con la tarea.', anios_experiencia: 12, sello_antecedentes: true, sello_test: true, sello_entrevista: false, vision_beework: 'Cálida con los niños y resolutiva en la cocina.', recomendada: false, referencias_validadas: 1, referencias: [{ nombre: 'Gabriela', barrio: 'El Tipal', tiempo: 'Entre 1 y 3 años', comentario: 'Mis hijos la adoran. Siempre puntual.' }] },
-    { id: 'demo-3', nombre: 'Daniel', inicial: 'T', localidad: 'Salta Capital', barrio: 'Zona sur', roles: ['mayores'], modalidades: ['fija'], dias: ['lun', 'mar', 'mie', 'jue', 'vie', 'sab'], franjas: ['manana', 'noche'], sobre_mi: 'Acompaño a adultos mayores. Hice el curso de cuidador y tengo experiencia con movilidad reducida y medicación.', anios_experiencia: 5, sello_antecedentes: true, sello_test: true, sello_entrevista: false, vision_beework: null, recomendada: false, referencias_validadas: 0, referencias: [] },
-    { id: 'demo-4', nombre: 'Silvia', inicial: 'G', localidad: 'Salta Capital', barrio: 'Castañares', roles: ['casas'], modalidades: ['hora', 'unica'], dias: ['mar', 'jue'], franjas: ['manana'], sobre_mi: 'Hago limpieza por hora. Soy rápida y detallista, y llevo mis propios productos si hace falta.', anios_experiencia: 3, sello_antecedentes: true, sello_test: false, sello_entrevista: false, vision_beework: null, recomendada: false, referencias_validadas: 0, referencias: [] }
+    { id: 'demo-1', nombre: 'Marta', inicial: 'R', localidad: 'Salta Capital', barrio: 'Tres Cerritos', roles: ['casas'], modalidades: ['fija', 'hora'], dias: ['lun', 'mar', 'mie', 'jue', 'vie'], franjas: ['manana', 'tarde'], sobre_mi: 'Trabajo en casas de familia desde hace ocho años. Me ocupo de la limpieza general, el lavado, el planchado y la cocina de todos los días.', anios_experiencia: 8, sello_cuil: true, sello_antecedentes: true, sello_test: true, sello_entrevista: true, vision_beework: 'Ordenada y constante. Trabajó seis años en la misma casa. Ideal para una familia con rutinas definidas que busca a alguien estable.', recomendada: true, referencias_validadas: 3, referencias: [{ nombre: 'Laura', barrio: 'Tres Cerritos', tiempo: 'Más de 3 años', comentario: 'Muy prolija y de total confianza. La volvería a contratar sin dudar.' }, { nombre: 'Cecilia', barrio: 'San Lorenzo', tiempo: 'Entre 1 y 3 años', comentario: 'Responsable y muy cuidadosa con las cosas de la casa.' }] },
+    { id: 'demo-2', nombre: 'Rosa', inicial: 'M', localidad: 'Cerrillos', barrio: '', roles: ['ninera', 'casas'], modalidades: ['hora', 'unica'], dias: ['lun', 'mie', 'vie', 'sab'], franjas: ['tarde', 'noche'], sobre_mi: 'Cuidé niños de todas las edades durante doce años. Me gusta jugar con ellos y ayudarlos con la tarea.', anios_experiencia: 12, sello_cuil: true, sello_antecedentes: true, sello_test: true, sello_entrevista: false, vision_beework: 'Cálida con los niños y resolutiva en la cocina.', recomendada: false, referencias_validadas: 1, referencias: [{ nombre: 'Gabriela', barrio: 'El Tipal', tiempo: 'Entre 1 y 3 años', comentario: 'Mis hijos la adoran. Siempre puntual.' }] },
+    { id: 'demo-3', nombre: 'Daniel', inicial: 'T', localidad: 'Salta Capital', barrio: 'Zona sur', roles: ['mayores'], modalidades: ['fija'], dias: ['lun', 'mar', 'mie', 'jue', 'vie', 'sab'], franjas: ['manana', 'noche'], sobre_mi: 'Acompaño a adultos mayores. Hice el curso de cuidador y tengo experiencia con movilidad reducida y medicación.', anios_experiencia: 5, sello_cuil: true, sello_antecedentes: true, sello_test: true, sello_entrevista: false, vision_beework: null, recomendada: false, referencias_validadas: 0, referencias: [] },
+    { id: 'demo-4', nombre: 'Silvia', inicial: 'G', localidad: 'Salta Capital', barrio: 'Castañares', roles: ['casas'], modalidades: ['hora', 'unica'], dias: ['mar', 'jue'], franjas: ['manana'], sobre_mi: 'Hago limpieza por hora. Soy rápida y detallista, y llevo mis propios productos si hace falta.', anios_experiencia: 3, sello_cuil: true, sello_antecedentes: true, sello_test: false, sello_entrevista: false, vision_beework: null, recomendada: false, referencias_validadas: 0, referencias: [] }
   ];
   if (DEMO) {
     var av = el('p', { 'class': 'aviso', style: 'margin-top:22px' }, 'Vista de ejemplo: estos cuatro perfiles son inventados, para ver cómo queda la página.');
@@ -364,7 +367,7 @@
     if (r.error) { $('cuenta').textContent = 'No pudimos cargar los perfiles. Probá de nuevo en un momento.'; return; }
     TODOS = (r.data || []).slice().sort(function (a, b) { return (nivel(b) - nivel(a)) || ((b.referencias_validadas || 0) - (a.referencias_validadas || 0)); });
     if (!TODOS.length) {
-      $('vacio-t').textContent = 'Estamos validando los primeros perfiles';
+      $('vacio-t').textContent = 'Todavía no hay perfiles publicados';
       $('vacio-p').textContent = 'Contanos qué necesitás y te presentamos a la persona indicada de nuestra base.';
     }
     pintar();

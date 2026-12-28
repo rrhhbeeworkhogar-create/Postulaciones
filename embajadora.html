@@ -40,11 +40,12 @@
     <!-- Postulación -->
     <div class="card hidden" id="v-postular">
       <div class="card-head"><h2>Postulate</h2></div>
-      <p class="parrafo">Los lugares son limitados. Completá tus datos y nuestro equipo te contacta para una charla corta antes de darte tu código.</p>
+      <p class="parrafo">Completá tus datos y recibís tu enlace en el momento, si hay lugar en tu zona. Después te contactamos para una charla corta: es tu evaluación.</p>
       <form id="form-post" class="stack" novalidate>
         <div class="form-grid">
           <label class="f">Nombre<input type="text" id="e-nombre" autocomplete="given-name" required></label>
           <label class="f">Apellido<input type="text" id="e-apellido" autocomplete="family-name" required></label>
+          <label class="f">Fecha de nacimiento <small>Tenés que ser mayor de 18.</small><input type="date" id="e-nacimiento" autocomplete="bday" required></label>
           <label class="f">Teléfono (WhatsApp)<input type="tel" id="e-telefono" autocomplete="tel" inputmode="tel" required></label>
           <label class="f">DNI<input type="text" id="e-dni" inputmode="numeric" required></label>
           <label class="f">Localidad<input type="text" id="e-localidad" placeholder="Ej.: Salta Capital" required></label>
@@ -54,13 +55,13 @@
         <label class="f">¿A quiénes podés recomendar? <small>Contanos de dónde conocés a familias o a personas que trabajan en casas.</small>
           <textarea id="e-llegada" rows="3" required></textarea>
         </label>
-        <label class="f">Certificado de antecedentes <small>PDF, JPG o PNG de hasta 10 MB. Lo ve solo nuestro equipo.</small>
-          <input type="file" id="e-ante" accept="application/pdf,image/jpeg,image/png" required>
+        <label class="f">Certificado de antecedentes <small>Opcional ahora: lo podés subir después. PDF, JPG o PNG de hasta 10 MB. Lo ve solo nuestro equipo.</small>
+          <input type="file" id="e-ante" accept="application/pdf,image/jpeg,image/png">
         </label>
         <label class="check"><input type="checkbox" id="e-codigo">
           <span>Acepto el código de conducta: recomiendo solo a quien conozco, no le cobro a nadie por recomendarla y no me recomiendo a mí misma.</span>
         </label>
-        <button type="submit" class="btn" id="btn-post">Enviar mi postulación</button>
+        <button type="submit" class="btn" id="btn-post">Quiero mi enlace</button>
         <p class="msg" id="msg-post" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -85,6 +86,13 @@
 
     <!-- Panel -->
     <div class="hidden" id="v-panel">
+      <div class="card hidden" id="p-eval" style="margin-bottom:22px">
+        <div class="card-head"><h2>Tu evaluación</h2><span class="pill aviso">Pendiente</span></div>
+        <p class="parrafo">Ya podés compartir tus enlaces. Para cobrar tus comisiones y que tu nombre aparezca en los perfiles que recomendás, nos falta una charla corta con vos y tu certificado de antecedentes.</p>
+        <p class="hint" id="p-ante-estado"></p>
+        <label class="f">Certificado de antecedentes <small>PDF, JPG o PNG de hasta 10 MB. Lo ve solo nuestro equipo.</small><input type="file" id="p-ante" accept="application/pdf,image/jpeg,image/png"></label>
+        <p class="msg" id="msg-ante" role="status" aria-live="polite"></p>
+      </div>
       <div class="card">
         <div class="card-head"><h2>Tu nivel: <span id="p-nivel"></span></h2><span class="pill ok" id="p-puntos"></span></div>
         <div class="bar" id="p-barra-box" role="img" aria-label=""><div id="p-barra"></div></div>
@@ -120,7 +128,7 @@
 
       <div class="card" style="margin-top:22px">
         <div class="card-head"><h2>Cómo se suman puntos</h2></div>
-        <p class="parrafo">Tu recomendada publica su perfil: +10 · Completa toda la verificación: +10 · Recibe su primer contacto: +20 · Una familia tuya paga su primer pase: +30 · Se cierra una búsqueda fija tuya: +100 · Tu recomendada no pasa la revisión: −10 · Queja comprobada: −30.</p>
+        <p class="parrafo">Tu recomendada publica su perfil y le revisamos la documentación: +10 · Completa toda la verificación: +10 · Recibe su primer contacto: +20 · Una familia tuya paga su primer pase: +30 · Se cierra una búsqueda fija tuya: +100 · Tu recomendada no pasa la revisión: −10 · Queja comprobada: −30.</p>
         <p class="hint">Con 100 puntos pasás a Destacada y con 300 a Referente. Si pasan 90 días sin recomendaciones válidas, tu lugar puede pasar a la lista de espera.</p>
       </div>
     </div>
@@ -173,6 +181,9 @@
       }[d.estado] || ['Tu postulación', ''];
       $('est-titulo').textContent = T[0]; $('est-texto').textContent = T[1]; ver('v-estado'); return;
     }
+    var yo = await db.from('embajadoras').select('evaluada, antecedentes_path').eq('id', uid).maybeSingle();
+    $('p-eval').classList.toggle('hidden', !yo.data || !!yo.data.evaluada);
+    $('p-ante-estado').textContent = yo.data && yo.data.antecedentes_path ? 'Recibimos tu certificado. Si querés, podés reemplazarlo.' : 'Todavía no subiste tu certificado.';
     $('titulo').textContent = 'Hola, ' + (d.nombre || '');
     $('p-nivel').textContent = NIVEL[d.nivel] || d.nivel;
     $('p-puntos').textContent = d.puntos + ' puntos';
@@ -225,22 +236,43 @@
     ver('v-panel');
   }
 
+  async function subirAntecedentes(f) {
+    var ext = f.type === 'application/pdf' ? 'pdf' : f.type === 'image/png' ? 'png' : 'jpg';
+    var path = uid + '/emb-antecedentes-' + Date.now() + '.' + ext;
+    var up = await db.storage.from('documentos').upload(path, f, { contentType: f.type, upsert: false });
+    if (up.error) throw up.error;
+    return path;
+  }
+  function archivoMal(f) {
+    if (f.size > 10 * 1024 * 1024) return 'El archivo pesa más de 10 MB. Probá con una foto más liviana.';
+    if (['application/pdf', 'image/jpeg', 'image/png'].indexOf(f.type) < 0) return 'El archivo tiene que ser PDF, JPG o PNG.';
+    return '';
+  }
+  $('p-ante').addEventListener('change', async function () {
+    var inp = this, f = inp.files[0], m = $('msg-ante');
+    if (!f) return;
+    if (archivoMal(f)) { inp.value = ''; return bw.msg(m, archivoMal(f), 'err'); }
+    bw.msg(m, 'Subiendo…');
+    try {
+      var q = await db.rpc('emb_cargar_antecedentes', { p_path: await subirAntecedentes(f) });
+      if (q.error || q.data !== 'ok') throw q.error || new Error('no');
+      bw.msg(m, 'Certificado cargado.', 'ok'); await pintar();
+    } catch (e) { bw.msg(m, bw.errorTexto(e), 'err'); }
+    inp.value = '';
+  });
+
   $('form-post').addEventListener('submit', async function (ev) {
     ev.preventDefault();
     var m = $('msg-post'), f = $('e-ante').files[0];
     if (!$('e-codigo').checked) return bw.msg(m, 'Para postularte tenés que aceptar el código de conducta.', 'err');
-    if (!f) return bw.msg(m, 'Falta subir el certificado de antecedentes.', 'err');
-    if (f.size > 10 * 1024 * 1024) return bw.msg(m, 'El archivo pesa más de 10 MB. Probá con una foto más liviana.', 'err');
-    if (['application/pdf', 'image/jpeg', 'image/png'].indexOf(f.type) < 0) return bw.msg(m, 'El archivo tiene que ser PDF, JPG o PNG.', 'err');
+    if (f && archivoMal(f)) return bw.msg(m, archivoMal(f), 'err');
+    if (!$('e-nacimiento').value) return bw.msg(m, 'Falta tu fecha de nacimiento.', 'err');
     $('btn-post').disabled = true; bw.msg(m, 'Enviando…');
     try {
-      var ext = f.type === 'application/pdf' ? 'pdf' : f.type === 'image/png' ? 'png' : 'jpg';
-      var path = uid + '/emb-antecedentes-' + Date.now() + '.' + ext;
-      var up = await db.storage.from('documentos').upload(path, f, { contentType: f.type, upsert: false });
-      if (up.error) throw up.error;
-      var q = await db.rpc('postular_embajadora', { p_nombre: $('e-nombre').value, p_apellido: $('e-apellido').value, p_telefono: $('e-telefono').value, p_dni: $('e-dni').value, p_localidad: $('e-localidad').value, p_barrio: $('e-barrio').value, p_ocupacion: $('e-ocupacion').value, p_llegada: $('e-llegada').value, p_antecedentes: path });
+      var path = f ? await subirAntecedentes(f) : null;
+      var q = await db.rpc('postular_embajadora', { p_nombre: $('e-nombre').value, p_apellido: $('e-apellido').value, p_telefono: $('e-telefono').value, p_dni: $('e-dni').value, p_localidad: $('e-localidad').value, p_barrio: $('e-barrio').value, p_ocupacion: $('e-ocupacion').value, p_llegada: $('e-llegada').value, p_antecedentes: path, p_nacimiento: $('e-nacimiento').value });
       if (q.error) throw q.error;
-      var M = { datos: 'Revisá los datos: faltan campos o alguno está incompleto.', tiene_perfil: 'Esta cuenta ya tiene un perfil para buscar trabajo. El programa es para quienes no ofrecen sus servicios en la plataforma.', ya_postulada: 'Ya tenías una postulación enviada.', tiene_borrador: 'Esta cuenta tiene un perfil de trabajo sin terminar. Recargá la página para ver cómo seguir.' };
+      var M = { datos: 'Revisá los datos: faltan campos o alguno está incompleto.', edad: 'Para ser embajadora tenés que ser mayor de 18 años.', tiene_perfil: 'Esta cuenta ya tiene un perfil para buscar trabajo. El programa es para quienes no ofrecen sus servicios en la plataforma.', ya_postulada: 'Ya tenías una postulación enviada.', tiene_borrador: 'Esta cuenta tiene un perfil de trabajo sin terminar. Recargá la página para ver cómo seguir.' };
       if (q.data !== 'ok') { $('btn-post').disabled = false; return bw.msg(m, M[q.data] || 'No se pudo enviar. Probá de nuevo.', 'err'); }
       await pintar();
     } catch (e) { $('btn-post').disabled = false; bw.msg(m, bw.errorTexto(e), 'err'); }

@@ -74,8 +74,8 @@
 <script src="plataforma.js"></script>
 <script>
 (function () {
-  var $ = bw.$, db = bw.db, TODOS = [], filtro = 'en_revision', actual = null;
-  var ESTADOS = { en_revision: 'Para validar', correccion: 'En corrección', borrador: 'Sin enviar', publicado: 'Publicados', pausado: 'En pausa', no_avanza: 'No avanza' };
+  var $ = bw.$, db = bw.db, TODOS = [], filtro = 'por_verificar', actual = null;
+  var ESTADOS = { por_verificar: 'Publicados sin verificar', en_revision: 'Correcciones para revisar', correccion: 'En corrección', borrador: 'Sin enviar', publicado: 'Publicados', pausado: 'En pausa', no_avanza: 'No avanza' };
   var ROL = { casas: 'Personal de casas particulares', ninera: 'Cuidado de niños', mayores: 'Acompañante de adultos mayores' };
   var MOD = { fija: 'Fija', hora: 'Por hora semanal', unica: 'Por única vez' };
   var DIA = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
@@ -89,6 +89,7 @@
     if (texto != null) e.textContent = texto;
     return e;
   }
+  function esta(t, k) { return k === 'por_verificar' ? t.v.estado === 'publicado' && !(t.v.sello_cuil && t.v.sello_antecedentes) : t.v.estado === k; }
   function uno(x) { return Array.isArray(x) ? (x[0] || {}) : (x || {}); }
   function nombres(lista, mapa) { return (lista || []).map(function (v) { return mapa[v] || v; }).join(', ') || 'Sin cargar'; }
   function wa(tel) { var n = String(tel || '').replace(/\D/g, ''); return n ? 'https://wa.me/54' + (n.indexOf('54') === 0 ? n.slice(2) : n) : null; }
@@ -160,6 +161,8 @@
     var c = $('emb-lista'); c.textContent = '';
     var r = await db.rpc('equipo_embajadoras');
     if (r.error) { c.appendChild(el('p', { 'class': 'hint' }, 'No se pudo cargar la lista.')); return; }
+    var ev = await db.from('embajadoras').select('id, evaluada, fecha_nacimiento'), EV = {};
+    (ev.data || []).forEach(function (e) { EV[e.id] = e; });
     var L = r.data || [], NOM = { postulada: 'Para evaluar', espera: 'En lista de espera', aprobada: 'Activa', pausada: 'En pausa', rechazada: 'Rechazada', baja: 'Baja' };
     $('emb-cupo').textContent = L.filter(function (x) { return x.estado === 'aprobada'; }).length + ' de 30 lugares';
     if (!L.length) { c.appendChild(el('p', { 'class': 'hint' }, 'Todavía no hay postulaciones.')); return; }
@@ -167,7 +170,8 @@
       var fila = el('div', { 'class': 'doc' });
       var info = el('div', { 'class': 'doc-info' });
       info.appendChild(el('strong', {}, x.nombre + ' ' + x.apellido + (x.codigo ? ' · ' + x.codigo : '')));
-      info.appendChild(el('span', { 'class': 'hint' }, [NOM[x.estado], x.localidad + (x.barrio ? ', ' + x.barrio : ''), x.ocupacion, 'DNI ' + x.dni, x.estado === 'aprobada' ? x.puntos + ' puntos, nivel ' + x.nivel + ', ' + x.recomendadas + ' recomendadas' : null, x.estado === 'aprobada' ? (x.ultima ? 'última actividad ' + new Date(x.ultima).toLocaleDateString('es-AR') : 'sin actividad todavía') : null].filter(Boolean).join(' · ')));
+      var eva = EV[x.id] || {};
+      info.appendChild(el('span', { 'class': 'hint' }, [NOM[x.estado], eva.evaluada ? 'evaluada' : 'EVALUACIÓN PENDIENTE', eva.fecha_nacimiento ? 'nació el ' + eva.fecha_nacimiento.split('-').reverse().join('/') : null, x.antecedentes_path ? null : 'sin certificado de antecedentes', x.localidad + (x.barrio ? ', ' + x.barrio : ''), x.ocupacion, 'DNI ' + x.dni, x.estado === 'aprobada' ? x.puntos + ' puntos, nivel ' + x.nivel + ', ' + x.recomendadas + ' recomendadas' : null, x.estado === 'aprobada' ? (x.ultima ? 'última actividad ' + new Date(x.ultima).toLocaleDateString('es-AR') : 'sin actividad todavía') : null].filter(Boolean).join(' · ')));
       if (x.llegada) info.appendChild(el('span', { 'class': 'hint', style: 'display:block;margin-top:4px' }, 'A quiénes llega: ' + x.llegada));
       fila.appendChild(info);
       var acc = el('div', { 'class': 'doc-actions' });
@@ -209,6 +213,16 @@
         });
         acc.appendChild(b);
       }
+      if (x.estado === 'aprobada' && !eva.evaluada) {
+        var be = el('button', { type: 'button', 'class': 'btn sm' }, 'Evaluación hecha');
+        be.addEventListener('click', async function () {
+          be.disabled = true;
+          var q = await db.rpc('emb_marcar_evaluada', { p_id: x.id }), mal = q.error || q.data !== 'ok';
+          bw.msg($('msg-emb'), mal ? 'No se pudo guardar.' : 'Listo: ya puede cobrar comisiones.', mal ? 'err' : 'ok');
+          await pintarPrograma(); await pintarEmbajadoras();
+        });
+        acc.appendChild(be);
+      }
       if (x.estado === 'postulada' || x.estado === 'espera') { accion('Aprobar', 'aprobar'); accion('Rechazar', 'rechazar', 'sec'); }
       if (x.estado === 'aprobada') { ajuste('Fija cerrada', 'fija', 'Familia de la búsqueda fija'); ajuste('Queja', 'queja', 'Qué pasó'); accion('Pausar', 'pausar', 'sec'); accion('Dar de baja', 'baja', 'sec'); }
       if (x.estado === 'pausada') { accion('Reactivar', 'reactivar'); accion('Dar de baja', 'baja', 'sec'); }
@@ -218,7 +232,7 @@
   async function pintarEmbajadoras() {
     var c = $('embajadoras'); c.textContent = '';
     var r = await db.rpc('liquidacion_embajadoras');
-    if (r.error || !(r.data || []).length) { c.appendChild(el('p', { 'class': 'hint' }, 'Todavía no hay nada para pagar.')); return; }
+    if (r.error || !(r.data || []).length) { c.appendChild(el('p', { 'class': 'hint' }, 'Todavía no hay nada para pagar. Solo aparecen embajadoras con la evaluación hecha.')); return; }
     var total = {};
     r.data.forEach(function (x) {
       total[x.codigo] = (total[x.codigo] || 0) + x.monto;
@@ -233,7 +247,7 @@
   function pintarFiltros() {
     var c = $('filtros'); c.textContent = '';
     Object.keys(ESTADOS).forEach(function (k) {
-      var n = TODOS.filter(function (t) { return t.v.estado === k; }).length;
+      var n = TODOS.filter(function (t) { return esta(t, k); }).length;
       var b = el('button', { type: 'button', 'class': 'chip', 'aria-pressed': k === filtro ? 'true' : 'false' }, ESTADOS[k] + ' (' + n + ')');
       b.addEventListener('click', function () { filtro = k; pintarFiltros(); pintarLista(); });
       c.appendChild(b);
@@ -241,7 +255,7 @@
   }
   function pintarLista() {
     var c = $('lista'); c.textContent = '';
-    var lista = TODOS.filter(function (t) { return t.v.estado === filtro; });
+    var lista = TODOS.filter(function (t) { return esta(t, filtro); });
     if (!lista.length) { c.appendChild(el('p', { 'class': 'hint' }, 'No hay perfiles en este estado.')); return; }
     lista.forEach(function (t) {
       var b = el('button', { type: 'button', 'class': 'item', 'aria-current': t.id === actual ? 'true' : 'false' });
@@ -362,7 +376,7 @@
       b3.appendChild(lab);
     });
 
-    var b4 = bloque(c, 'Sellos (CUIL y antecedentes son el mínimo para publicar; el resto sube el nivel del perfil)');
+    var b4 = bloque(c, 'Sellos (las familias ven cuáles están hechos y cuáles pendientes)');
     var gs = el('div', { 'class': 'sellos' });
     SELLOS.forEach(function (s) {
       var l = el('label', { 'class': 'check' });
@@ -382,7 +396,7 @@
     l2.appendChild(tn); b5.appendChild(l2);
 
     var acc2 = el('div', { 'class': 'row-actions' });
-    [['Guardar sin cambiar el estado', null, 'btn sec'], ['Validar y publicar', 'publicado', 'btn'], ['Pedir corrección', 'correccion', 'btn sec'], ['Pausar', 'pausado', 'btn sec'], ['No avanza', 'no_avanza', 'btn sec']].forEach(function (a) {
+    [['Guardar sin cambiar el estado', null, 'btn sec'], ['Guardar y publicar', 'publicado', 'btn'], ['Pedir corrección', 'correccion', 'btn sec'], ['Pausar', 'pausado', 'btn sec'], ['No avanza', 'no_avanza', 'btn sec']].forEach(function (a) {
       var b = el('button', { type: 'button', 'class': a[2] }, a[0]);
       b.addEventListener('click', function () { guardarValidacion(t, a[1]); });
       acc2.appendChild(b);
@@ -419,7 +433,6 @@
     cambios.nota_para_trabajadora = $('nota').value.trim() || null;
     if (estado === 'publicado') {
       if (!t.acepta_publicar) return bw.msg(m, 'No se puede publicar: falta su autorización para aparecer en el buscador.', 'err');
-      if (!cambios.sello_cuil || !cambios.sello_antecedentes) return bw.msg(m, 'Para publicar tienen que estar revisados el CUIL y los antecedentes.', 'err');
     }
     if (estado === 'correccion' && !cambios.nota_para_trabajadora) return bw.msg(m, 'Escribí en la nota qué tiene que corregir.', 'err');
     if (estado) {
