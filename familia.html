@@ -42,8 +42,7 @@
           <p class="aviso" id="pase-texto"></p>
           <div class="bar hidden" id="pase-barra-box" role="img" aria-label=""><div id="pase-barra"></div></div>
           <div class="row-actions">
-            <button type="button" class="btn full hidden" id="pedir">Pedir mi pase</button>
-            <a class="btn full hidden" id="pagar-wa" target="_blank" rel="noopener">Coordinar el pago por WhatsApp</a>
+            <button type="button" class="btn full hidden" id="pedir">Pagar mi pase</button>
             <a class="btn sec full" href="buscar.html">Ir al buscador</a>
           </div>
           <p class="msg" id="msg-pase" role="status" aria-live="polite" style="margin-top:8px"></p>
@@ -79,6 +78,7 @@
 <script>
 (function () {
   var $ = bw.$, db = bw.db, uid = null, P = {};
+  var PRECIO = '', VUELTA = (location.search.match(/[?&]pago=(ok|pendiente|no)/) || [])[1];
   var CAMPOS = ['nombre', 'apellido', 'telefono', 'localidad', 'barrio'];
   function el(tag, attrs, texto) {
     var e = document.createElement(tag);
@@ -106,16 +106,34 @@
       if (P.tipo !== 'familia') { location.replace(bw.base + 'mi-perfil.html'); return; }
       CAMPOS.forEach(function (c) { $(c).value = P[c] || ''; });
       if (P.nombre) $('titulo').textContent = 'Tu cuenta, ' + P.nombre;
+      var pp = await db.rpc('precio_pase'); if (pp.data) PRECIO = '$' + Number(pp.data).toLocaleString('es-AR');
       await pintarPase(); await pintarContactos();
       $('cargando').classList.add('hidden'); $('app').classList.remove('hidden');
+      confirmarPago();
     } catch (e) { $('cargando').textContent = 'No pudimos cargar tu cuenta. ' + bw.errorTexto(e); }
   }
 
+  function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  /* El pase se activa solo. Al volver de Mercado Pago (o si el aviso se demoró) se confirma acá. */
+  async function confirmarPago() {
+    var x = ((await db.rpc('mi_pase')).data || [])[0], m = $('msg-pase');
+    if (VUELTA) history.replaceState(null, '', location.pathname);
+    if (x && x.estado === 'activo' && VUELTA === 'ok') return bw.msg(m, '¡Listo! Tu pase ya está activo.', 'ok');
+    if (!x || x.estado !== 'pendiente') return;
+    if (VUELTA === 'no') return bw.msg(m, 'El pago no se completó. No se te cobró nada: podés probar de nuevo.', 'err');
+    if (VUELTA === 'ok') bw.msg(m, 'Confirmando tu pago…');
+    for (var i = 0; i < (VUELTA === 'ok' ? 6 : 1); i++) {
+      if (i) await esperar(3000);
+      var r = await db.functions.invoke('pase', { body: { accion: 'verificar' } });
+      if (r.data && r.data.estado === 'activo') { await pintarPase(); return bw.msg(m, '¡Listo! Tu pase ya está activo.', 'ok'); }
+    }
+    if (VUELTA) bw.msg(m, 'Todavía no se acreditó. Apenas entre, tu pase se activa solo: no tenés que hacer nada más.');
+  }
   async function pintarPase() {
     var r = await db.rpc('mi_pase'), x = (r.data || [])[0], pill = $('pase-pill'), txt = $('pase-texto');
     var estado = x ? x.estado : 'ninguno';
-    $('pedir').classList.toggle('hidden', !(estado === 'ninguno' || estado === 'vencido'));
-    $('pagar-wa').classList.toggle('hidden', estado !== 'pendiente');
+    $('pedir').classList.toggle('hidden', estado === 'activo');
+    $('pedir').textContent = 'Pagar mi pase' + (PRECIO ? ' (' + PRECIO + ')' : '');
     $('pase-barra-box').classList.toggle('hidden', estado !== 'activo');
     txt.className = 'aviso' + (estado === 'activo' ? ' ok' : '');
     if (estado === 'activo') {
@@ -124,15 +142,14 @@
       $('pase-barra').style.width = Math.round(x.usados / x.max_contactos * 100) + '%';
       $('pase-barra-box').setAttribute('aria-label', x.usados + ' de ' + x.max_contactos + ' contactos usados');
     } else if (estado === 'pendiente') {
-      pill.textContent = 'Esperando el pago'; pill.className = 'pill aviso';
-      txt.textContent = 'Recibimos tu pedido. Te escribimos por WhatsApp con los datos para pagar; apenas se acredita, tu pase queda activo.';
-      $('pagar-wa').href = 'https://wa.me/543875488458?text=' + encodeURIComponent('Hola, pedí mi pase en BeeWork Hogar' + (P.nombre ? ' (' + P.nombre + ' ' + (P.apellido || '') + ')' : '') + ' y quiero coordinar el pago.');
+      pill.textContent = 'Falta el pago'; pill.className = 'pill aviso';
+      txt.textContent = 'Pagás con Mercado Pago y tu pase se activa solo, en el momento. Si pagás en efectivo, se activa cuando se acredita.';
     } else if (estado === 'vencido') {
       pill.textContent = 'Vencido'; pill.className = 'pill aviso';
       txt.textContent = 'Tu pase venció el ' + fecha(x.vence) + '. Podés pedir uno nuevo cuando quieras.';
     } else {
       pill.textContent = 'Sin pase'; pill.className = 'pill';
-      txt.textContent = 'Con el pase habilitás el contacto de hasta 5 perfiles durante 30 días. Buscar es gratis.';
+      txt.textContent = 'Con el pase habilitás el contacto de hasta 5 perfiles durante 30 días. Pagás con Mercado Pago y se activa solo. Buscar es gratis.';
     }
   }
   async function pintarContactos() {
@@ -168,12 +185,14 @@
   $('pedir').addEventListener('click', async function () {
     var m = $('msg-pase');
     if (!P.nombre || !P.telefono) return bw.msg(m, 'Primero completá tu nombre y tu celular en "Mis datos" y tocá Guardar.', 'err');
-    this.disabled = true; bw.msg(m, 'Enviando…');
-    var r = await db.rpc('pedir_pase', { p_pedido: pedidoGuardado() });
+    this.disabled = true; bw.msg(m, 'Abriendo Mercado Pago…');
+    var r = await db.functions.invoke('pase', { body: { accion: 'pagar', pedido: pedidoGuardado() } });
+    var d = r.data || {};
+    if (d.estado === 'pagar' && /^https:\/\/[a-z.]*mercadopago\.com/.test(d.link || '')) { location.href = d.link; return; }
     this.disabled = false;
-    if (r.error) return bw.msg(m, bw.errorTexto(r.error), 'err');
-    bw.msg(m, '');
-    await pintarPase();
+    if (d.estado === 'activo') { bw.msg(m, '¡Listo! Tu pase ya está activo.', 'ok'); return pintarPase(); }
+    if (d.estado === 'sin_configurar') return bw.msg(m, 'Estamos habilitando el pago online. Probá de nuevo más tarde.', 'err');
+    bw.msg(m, 'No pudimos abrir el pago. Probá de nuevo en un momento.', 'err');
   });
   $('salir').addEventListener('click', async function () { await db.auth.signOut(); location.href = bw.base + 'buscar.html'; });
   iniciar();

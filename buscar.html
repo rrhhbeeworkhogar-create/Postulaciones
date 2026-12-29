@@ -145,7 +145,7 @@
       <strong id="d-fee"></strong>
       <p id="d-fee-nota" style="font-size:14px"></p>
       <p id="d-garantia" style="font-size:14px;margin-top:6px"></p>
-      <p class="hint">El teléfono se habilita al activar el pedido. El sueldo lo acordás y lo pagás directo a la persona.</p>
+      <p class="hint">El teléfono se habilita apenas pagás el pase. El sueldo lo acordás y lo pagás directo a la persona.</p>
       <div class="dlg-actions" style="margin-top:12px"><button type="button" class="btn" id="d-accion">Quiero mi pase</button><a class="btn sec" id="d-wa" target="_blank" rel="noopener">Consultar por WhatsApp</a></div>
       <p class="msg" id="d-msg" role="status" aria-live="polite" style="margin-top:8px"></p>
     </div>
@@ -171,7 +171,7 @@
   var MOD = { fija: 'Fija', hora: 'Por hora semanal', unica: 'Por única vez' };
   var DIA = { lun: 'Lun', mar: 'Mar', mie: 'Mié', jue: 'Jue', vie: 'Vie', sab: 'Sáb', dom: 'Dom' };
   var FRA = { manana: 'mañana', tarde: 'tarde', noche: 'noche' };
-  var PASE = ['$15.000', 'Pase de 30 días. Te habilita el contacto de hasta 5 perfiles. Si en 7 días no pudiste hablar con nadie, te lo extendemos 30 días más sin cargo.'];
+  var PASE = ['$10.000', 'Pase de 30 días. Te habilita el contacto de hasta 5 perfiles. Si en 7 días no pudiste hablar con nadie, te lo extendemos 30 días más sin cargo.'];
   var EXTRA = {
     fija: '¿Preferís que la busquemos nosotros? Tenemos un servicio adicional de búsqueda fija, con 30 días de garantía. Pedilo en el mismo mensaje.',
     hora: 'Con el pase coordinás directo los días y horarios con la persona.',
@@ -313,7 +313,7 @@
     $('d-wa').href = WA + encodeURIComponent('Hola, vi el perfil de ' + nombre(p) + ' en el buscador y quiero el pase para contactar. Modalidad: ' + MOD[mod] + '. Días: ' + lista(dias, DIA) + '. Horario: ' + (FRA[fra] || fra) + '.');
     pedidoActual = { perfil: nombre(p), perfil_id: p.id, modalidad: mod, dias: dias, horario: fra, rol: (p.roles || [])[0] || null };
     var activo = pase && pase.estado === 'activo';
-    $('d-accion').textContent = activo ? 'Ver su contacto' : (pase && pase.estado === 'pendiente' ? 'Ya pediste tu pase: ver mi cuenta' : (sesion ? 'Pedir mi pase' : 'Crear mi cuenta gratis y pedir el pase'));
+    $('d-accion').textContent = activo ? 'Ver su contacto' : (pase && pase.estado === 'pendiente' ? 'Pagar mi pase' : (sesion ? 'Quiero mi pase' : 'Crear mi cuenta gratis y activar el pase'));
     if (activo) { $('d-fee').textContent = 'Pase activo'; $('d-fee-nota').textContent = 'Usaste ' + pase.usados + ' de ' + pase.max_contactos + ' contactos.'; }
     $('p-resultado').classList.remove('hidden');
   });
@@ -345,6 +345,7 @@
   ['f-rol', 'f-mod', 'f-fra'].forEach(function (id) { $(id).addEventListener('change', pintar); });
   $('f-zona').addEventListener('input', pintar);
 
+  bw.db.rpc('precio_pase').then(function (r) { if (r.data) PASE[0] = '$' + Number(r.data).toLocaleString('es-AR'); });
   bw.db.auth.getSession().then(function (s) {
     sesion = s.data.session;
     if (!sesion) return;
